@@ -1,0 +1,6 @@
+{
+  "name": "AEVANTA — AI-Powered Advertising Studio",
+  "description": "Visuals That Move Brands Forward. AI-powered UGC video advertisements, cinematic product commercials, and social media video ads.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
