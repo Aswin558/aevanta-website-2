@@ -1,6 +1,6 @@
 {
   "name": "AEVANTA — AI-Powered Advertising Studio",
-  "description": "Visuals That Move Brands Forward. AI-powered UGC video advertisements, cinematic product commercials, and social media video ads.",
+  "description": "Cinematic property films that make listings stand out. AEVANTA transforms property photographs, footage and approved visual references into cinematic AI-enhanced real estate videos.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

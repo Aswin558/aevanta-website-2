@@ -1,5 +1,16 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
-import { X, Play, ChevronLeft, ChevronRight, AlertCircle, RotateCcw, Loader2 } from 'lucide-react';
+import {
+  X,
+  Play,
+  ArrowLeft,
+  ChevronLeft,
+  ChevronRight,
+  AlertCircle,
+  RotateCcw,
+  Loader2,
+  Volume2,
+  VolumeX
+} from 'lucide-react';
 import { PortfolioProject } from '../data/portfolio';
 
 interface VideoLightboxProps {
@@ -18,10 +29,9 @@ export const VideoLightbox: React.FC<VideoLightboxProps> = ({
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [hasStarted, setHasStarted] = useState<boolean>(false);
-  const [isPlaying, setIsPlaying] = useState<boolean>(false);
+  const [isMuted, setIsMuted] = useState<boolean>(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  // Cleanly stop and reset video playback helper
   const resetVideoElement = useCallback(() => {
     const vid = videoRef.current;
     if (vid) {
@@ -34,26 +44,62 @@ export const VideoLightbox: React.FC<VideoLightboxProps> = ({
     }
   }, []);
 
-  // Reset state and load new video whenever active project changes
+  // Support mobile hardware/gesture Back button (popstate) to close the player cleanly
+  useEffect(() => {
+    if (!project) return;
+
+    const stateKey = { aevantaLightbox: true };
+    window.history.pushState(stateKey, '');
+
+    const handlePopState = () => {
+      resetVideoElement();
+      onClose();
+    };
+
+    window.addEventListener('popstate', handlePopState);
+    return () => {
+      window.removeEventListener('popstate', handlePopState);
+    };
+  }, [project, onClose, resetVideoElement]);
+
+  // Reset and start playback with audio whenever project changes
   useEffect(() => {
     if (!project) return;
 
     setIsLoading(true);
     setHasStarted(false);
-    setIsPlaying(false);
+    setIsMuted(false);
     setErrorMsg(null);
 
     const vid = videoRef.current;
     if (vid) {
       vid.pause();
       vid.currentTime = 0;
+      vid.muted = false;
+      vid.volume = 1.0;
       vid.load();
+
+      // Attempt immediate unmuted playback from the user's click gesture
+      const playPromise = vid.play();
+      if (playPromise !== undefined) {
+        playPromise
+          .then(() => {
+            setHasStarted(true);
+            setIsLoading(false);
+            setIsMuted(vid.muted);
+          })
+          .catch(() => {
+            // If browser requires an explicit tap inside the modal for unmuted audio,
+            // keep the prominent "Play with Audio" button visible.
+            setHasStarted(false);
+            setIsLoading(false);
+          });
+      }
     }
 
-    // Safety fallback so a loading indicator never gets stuck indefinitely
     const safetyTimer = window.setTimeout(() => {
       setIsLoading(false);
-    }, 6000);
+    }, 5000);
 
     return () => {
       window.clearTimeout(safetyTimer);
@@ -61,7 +107,7 @@ export const VideoLightbox: React.FC<VideoLightboxProps> = ({
     };
   }, [project, resetVideoElement]);
 
-  // Keyboard navigation (ESC to close, Left/Right arrows to switch projects)
+  // Keyboard navigation (ESC to close, Left/Right arrows to switch films)
   useEffect(() => {
     if (!project) return;
 
@@ -92,6 +138,7 @@ export const VideoLightbox: React.FC<VideoLightboxProps> = ({
 
   if (!project) return null;
 
+  const totalCount = String(projects.length).padStart(2, '0');
   const currentIndex = projects.findIndex((p) => p.id === project.id);
   const prevProject = projects[(currentIndex - 1 + projects.length) % projects.length];
   const nextProject = projects[(currentIndex + 1) % projects.length];
@@ -106,17 +153,24 @@ export const VideoLightbox: React.FC<VideoLightboxProps> = ({
     if (!vid) return;
 
     setErrorMsg(null);
+    vid.muted = false;
+    vid.volume = 1.0;
+    setIsMuted(false);
     setHasStarted(true);
 
     try {
       await vid.play();
-      setIsPlaying(true);
       setIsLoading(false);
     } catch {
-      // If play promise rejects, keep native controls accessible and clear spinner
       setIsLoading(false);
-      setIsPlaying(false);
     }
+  };
+
+  const toggleMute = () => {
+    const vid = videoRef.current;
+    if (!vid) return;
+    vid.muted = !vid.muted;
+    setIsMuted(vid.muted);
   };
 
   const handleRetry = () => {
@@ -124,193 +178,232 @@ export const VideoLightbox: React.FC<VideoLightboxProps> = ({
     setErrorMsg(null);
     setIsLoading(true);
     setHasStarted(false);
-    setIsPlaying(false);
     if (vid) {
+      vid.muted = false;
+      vid.volume = 1.0;
       vid.load();
+      vid.play()
+        .then(() => {
+          setHasStarted(true);
+          setIsLoading(false);
+        })
+        .catch(() => {
+          setIsLoading(false);
+        });
     }
   };
-
-  const isVertical = project.aspectRatio === '9:16';
 
   return (
     <div
       role="dialog"
       aria-modal="true"
       aria-labelledby="lightbox-project-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#09080D]/95 backdrop-blur-lg p-4 md:p-8"
+      className="fixed inset-0 z-50 w-full max-w-[100vw] h-[100dvh] flex flex-col justify-between bg-black overflow-x-hidden overflow-y-auto"
       onClick={handleClose}
     >
+      {/* Top Navigation Bar — Strictly Contained within 100vw with Left Back Button & Right Close Button */}
       <div
-        className="relative w-full max-w-5xl bg-[#17101F] border border-[#F4F0F5]/15 shadow-2xl overflow-hidden flex flex-col max-h-[92vh]"
+        className="w-full max-w-full flex items-center justify-between gap-2 px-3 py-3 sm:px-6 sm:py-4 bg-[#0A0A0C] border-b border-white/15 shrink-0"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Top Accent Hairline */}
-        <div className="h-[2px] w-full bg-gradient-to-r from-[#5425A5] via-[#E52B91] to-[#426BFF]" />
+        {/* Prominent Left Back Button (Never Clips on Mobile) */}
+        <button
+          type="button"
+          onClick={handleClose}
+          aria-label="Go back to website"
+          className="inline-flex items-center gap-1.5 px-3 py-2 sm:px-4 sm:py-2 font-mono-num text-xs uppercase tracking-wider font-medium bg-[#2563EB] hover:bg-[#1D4ED8] text-white transition-colors shrink-0 cursor-pointer"
+        >
+          <ArrowLeft className="w-4 h-4 shrink-0" />
+          <span>Back</span>
+        </button>
 
-        {/* Header Bar */}
-        <div className="flex items-center justify-between gap-4 px-5 py-4 border-b border-[#F4F0F5]/10 bg-[#09080D]/60">
-          <div className="min-w-0">
-            <div className="flex items-center gap-2 text-xs text-[#F4F0F5]/60 font-mono-num">
-              <span>{project.index}</span>
-              <span aria-hidden="true">·</span>
-              <span className="font-sans">{project.category}</span>
-              <span aria-hidden="true">·</span>
-              <span>{project.duration}</span>
+        {/* Center Counter & Audio Toggle */}
+        <div className="flex items-center gap-2 sm:gap-3 min-w-0 font-mono-num text-xs uppercase tracking-wider text-white/80">
+          <span className="truncate">
+            FILM {project.index} / {totalCount}
+          </span>
+          <span aria-hidden="true" className="text-white/30">
+            ·
+          </span>
+          <span className="shrink-0">{project.duration}</span>
+          {hasStarted && (
+            <button
+              type="button"
+              onClick={toggleMute}
+              aria-label={isMuted ? 'Unmute audio' : 'Mute audio'}
+              className="inline-flex items-center gap-1 px-2.5 py-1 bg-[#1F1F23] hover:bg-[#2563EB] text-white text-[11px] transition-colors shrink-0 cursor-pointer"
+            >
+              {isMuted ? (
+                <>
+                  <VolumeX className="w-3.5 h-3.5 text-red-400" />
+                  <span>Unmute</span>
+                </>
+              ) : (
+                <>
+                  <Volume2 className="w-3.5 h-3.5 text-[#2563EB]" />
+                  <span className="hidden sm:inline">Audio On</span>
+                </>
+              )}
+            </button>
+          )}
+        </div>
+
+        {/* Right Close Icon Button */}
+        <button
+          type="button"
+          onClick={handleClose}
+          aria-label="Close video player"
+          className="inline-flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 bg-[#1F1F23] hover:bg-[#2563EB] text-white transition-colors shrink-0 cursor-pointer"
+        >
+          <X className="w-4 h-4 sm:w-5 sm:h-5" />
+        </button>
+      </div>
+
+      {/* Center Video Screening Stage — Strictly Contained within Mobile & Desktop Viewports */}
+      <div
+        className="w-full max-w-full flex-1 min-h-0 flex flex-col items-center justify-center px-2 py-3 sm:px-6 sm:py-4 overflow-hidden"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="relative w-full max-w-5xl aspect-video max-h-[62dvh] sm:max-h-[70dvh] bg-black border border-white/15 overflow-hidden flex items-center justify-center">
+          <video
+            key={project.id}
+            ref={videoRef}
+            src={project.videoSrc}
+            poster={project.posterSrc}
+            controls
+            playsInline
+            preload="auto"
+            onLoadStart={() => setIsLoading(true)}
+            onLoadedMetadata={() => setIsLoading(false)}
+            onLoadedData={() => setIsLoading(false)}
+            onCanPlay={() => setIsLoading(false)}
+            onWaiting={() => setIsLoading(true)}
+            onVolumeChange={(e) => setIsMuted(e.currentTarget.muted)}
+            onPlaying={() => {
+              setIsLoading(false);
+              setHasStarted(true);
+              setErrorMsg(null);
+            }}
+            onError={() => {
+              setIsLoading(false);
+              setErrorMsg('Unable to load video stream. Please tap Retry below.');
+            }}
+            className="w-full h-full max-w-full max-h-full object-contain bg-black"
+          >
+            <source src={project.videoSrc} type="video/mp4" />
+            Your browser does not support HTML5 video playback.
+          </video>
+
+          {/* Poster & User-Initiated Play With Audio Trigger */}
+          {!hasStarted && !errorMsg && (
+            <div
+              onClick={handleUserStartPlayback}
+              className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-black/50 hover:bg-black/35 transition-colors p-4 cursor-pointer"
+            >
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleUserStartPlayback();
+                }}
+                aria-label={`Play ${project.title} with audio`}
+                className="inline-flex items-center gap-2.5 px-5 py-3 sm:px-6 sm:py-3.5 bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-mono-num text-xs uppercase tracking-wider font-medium shadow-2xl transition-colors cursor-pointer"
+              >
+                <Play className="w-4 h-4 fill-current shrink-0" />
+                <span>Tap to Play with Audio</span>
+              </button>
             </div>
+          )}
+
+          {/* Loading Indicator */}
+          {isLoading && !errorMsg && (
+            <div
+              aria-live="polite"
+              className="pointer-events-none absolute top-3 right-3 z-20 inline-flex items-center gap-2 px-3 py-1.5 bg-black/90 border border-white/15 font-mono-num text-[11px] uppercase text-white/85"
+            >
+              <Loader2 className="w-3.5 h-3.5 animate-spin text-[#2563EB] shrink-0" />
+              <span>Loading...</span>
+            </div>
+          )}
+
+          {/* Error Recovery State */}
+          {errorMsg && (
+            <div
+              role="alert"
+              className="absolute inset-0 z-30 flex flex-col items-center justify-center bg-black/95 p-4 text-center"
+            >
+              <AlertCircle className="w-8 h-8 text-[#2563EB] mb-2" />
+              <p className="text-xs sm:text-sm text-white max-w-sm mb-4">{errorMsg}</p>
+              <div className="flex flex-wrap items-center justify-center gap-3">
+                <button
+                  type="button"
+                  onClick={handleRetry}
+                  className="inline-flex items-center gap-2 px-4 py-2 font-mono-num text-xs uppercase bg-[#2563EB] text-white cursor-pointer"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  <span>Retry</span>
+                </button>
+                <a
+                  href={project.videoSrc}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 px-4 py-2 font-mono-num text-xs uppercase bg-[#1F1F23] text-white hover:bg-[#2563EB]"
+                >
+                  <span>Open MP4</span>
+                </a>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Bottom Controls & Info Bar — Fully Contained for Mobile & Desktop */}
+      <div
+        className="w-full max-w-full px-3 py-3 sm:px-6 sm:py-4 bg-[#0A0A0C] border-t border-white/15 shrink-0"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="max-w-5xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="min-w-0">
             <h3
               id="lightbox-project-title"
-              className="font-display text-lg md:text-xl font-bold text-[#F4F0F5] truncate mt-0.5"
+              className="font-display text-sm sm:text-lg font-bold uppercase tracking-tight text-white line-clamp-1"
             >
               {project.title}
             </h3>
+            <p className="text-xs text-white/60 line-clamp-2 mt-0.5">{project.description}</p>
           </div>
 
-          <button
-            type="button"
-            onClick={handleClose}
-            aria-label="Close video player"
-            className="inline-flex items-center justify-center w-10 h-10 text-[#F4F0F5]/80 hover:text-[#F4F0F5] bg-[#09080D] border border-[#F4F0F5]/15 hover:border-[#E52B91] transition-colors shrink-0 focus-visible:outline-2 focus-visible:outline-[#E52B91]"
-          >
-            <X className="w-5 h-5" />
-          </button>
-        </div>
-
-        {/* Video Stage Container */}
-        <div className="relative flex-1 bg-[#09080D] flex items-center justify-center overflow-hidden p-2 sm:p-4 min-h-[260px]">
-          <div
-            className={`relative w-full flex items-center justify-center bg-[#09080D] overflow-hidden ${
-              isVertical
-                ? 'max-w-[340px] sm:max-w-[380px] aspect-[9/16] max-h-[68vh]'
-                : 'max-w-4xl aspect-video max-h-[68vh]'
-            }`}
-          >
-            <video
-              key={project.id}
-              ref={videoRef}
-              src={project.videoSrc}
-              poster={project.posterSrc}
-              controls
-              playsInline
-              preload="metadata"
-              onLoadStart={() => setIsLoading(true)}
-              onLoadedMetadata={() => setIsLoading(false)}
-              onLoadedData={() => setIsLoading(false)}
-              onCanPlay={() => setIsLoading(false)}
-              onWaiting={() => setIsLoading(true)}
-              onPlaying={() => {
-                setIsLoading(false);
-                setHasStarted(true);
-                setIsPlaying(true);
-                setErrorMsg(null);
-              }}
-              onPause={() => setIsPlaying(false)}
-              onEnded={() => setIsPlaying(false)}
-              onError={() => {
-                setIsLoading(false);
-                setIsPlaying(false);
-                setErrorMsg(
-                  'Unable to play this video right now. Please check your connection or retry.'
-                );
-              }}
-              className="w-full h-full object-contain bg-[#09080D]"
-            >
-              <source src={project.videoSrc} type="video/mp4" />
-              Your browser does not support HTML5 video playback.
-            </video>
-
-            {/* Poster & User-Initiated Play Overlay before playback begins */}
-            {!hasStarted && !errorMsg && (
-              <div
-                onClick={handleUserStartPlayback}
-                className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-gradient-to-t from-[#09080D]/80 via-[#09080D]/30 to-transparent cursor-pointer group"
-              >
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleUserStartPlayback();
-                  }}
-                  aria-label={`Play ${project.title}`}
-                  className="inline-flex items-center gap-3 px-6 py-3.5 bg-[#E52B91] text-[#F4F0F5] font-display font-bold text-sm tracking-wide diagonal-cut chromatic-btn shadow-xl focus-visible:outline-2 focus-visible:outline-[#426BFF]"
-                >
-                  <Play className="w-4 h-4 fill-current" />
-                  <span className="whitespace-nowrap">Play Video</span>
-                </button>
-              </div>
-            )}
-
-            {/* Loading Indicator */}
-            {isLoading && !errorMsg && (
-              <div
-                aria-live="polite"
-                className="pointer-events-none absolute top-4 right-4 z-20 inline-flex items-center gap-2 px-3 py-1.5 bg-[#09080D]/90 border border-[#F4F0F5]/15 text-xs text-[#F4F0F5]/85"
-              >
-                <Loader2 className="w-3.5 h-3.5 animate-spin text-[#E52B91]" />
-                <span className="whitespace-nowrap">Loading video...</span>
-              </div>
-            )}
-
-            {/* Visible Error State */}
-            {errorMsg && (
-              <div
-                role="alert"
-                className="absolute inset-0 z-30 flex flex-col items-center justify-center bg-[#09080D]/95 p-6 text-center"
-              >
-                <AlertCircle className="w-10 h-10 text-[#E52B91] mb-3" />
-                <p className="text-sm font-medium text-[#F4F0F5] max-w-md mb-4">
-                  {errorMsg}
-                </p>
-                <div className="flex flex-wrap items-center justify-center gap-3">
-                  <button
-                    type="button"
-                    onClick={handleRetry}
-                    className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold bg-[#E52B91] text-[#F4F0F5] diagonal-cut chromatic-btn whitespace-nowrap"
-                  >
-                    <RotateCcw className="w-3.5 h-3.5" />
-                    <span>Retry Playback</span>
-                  </button>
-                  <a
-                    href={project.videoSrc}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold border border-[#F4F0F5]/20 text-[#F4F0F5] hover:border-[#426BFF] transition-colors whitespace-nowrap"
-                  >
-                    <span>Open Direct MP4</span>
-                  </a>
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* Footer Controls: Project Description & Next/Previous Switcher */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 px-5 py-3.5 border-t border-[#F4F0F5]/10 bg-[#09080D]/80">
-          <p className="text-xs sm:text-sm text-[#F4F0F5]/70 line-clamp-2 max-w-xl">
-            {project.description}
-          </p>
-
-          <div className="flex items-center justify-between sm:justify-end gap-2 shrink-0">
+          <div className="grid grid-cols-3 sm:flex items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={() => {
                 resetVideoElement();
                 onSelectProject(prevProject);
               }}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-[#F4F0F5]/85 bg-[#17101F] border border-[#F4F0F5]/15 hover:border-[#E52B91] transition-colors whitespace-nowrap shrink-0"
+              className="inline-flex items-center justify-center gap-1 px-3 py-2.5 font-mono-num text-[11px] sm:text-xs uppercase tracking-wider bg-[#1F1F23] hover:bg-[#2563EB] text-white transition-colors cursor-pointer"
             >
-              <ChevronLeft className="w-4 h-4" />
-              <span>Previous</span>
+              <ChevronLeft className="w-3.5 h-3.5 shrink-0" />
+              <span>Prev</span>
             </button>
+
+            <button
+              type="button"
+              onClick={handleClose}
+              className="sm:hidden inline-flex items-center justify-center gap-1 px-3 py-2.5 font-mono-num text-[11px] uppercase tracking-wider bg-[#2563EB] text-white font-medium cursor-pointer"
+            >
+              <span>Close</span>
+            </button>
+
             <button
               type="button"
               onClick={() => {
                 resetVideoElement();
                 onSelectProject(nextProject);
               }}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-[#F4F0F5]/85 bg-[#17101F] border border-[#F4F0F5]/15 hover:border-[#E52B91] transition-colors whitespace-nowrap shrink-0"
+              className="inline-flex items-center justify-center gap-1 px-3 py-2.5 font-mono-num text-[11px] sm:text-xs uppercase tracking-wider bg-[#1F1F23] hover:bg-[#2563EB] text-white transition-colors cursor-pointer"
             >
-              <span>Next Project</span>
-              <ChevronRight className="w-4 h-4" />
+              <span>Next</span>
+              <ChevronRight className="w-3.5 h-3.5 shrink-0" />
             </button>
           </div>
         </div>

@@ -1,301 +1,439 @@
-import React, { useState, useMemo } from 'react';
-import { ArrowUpRight, MessageCircle, Play } from 'lucide-react';
+import React, { useState } from 'react';
+import { Play, ArrowUpRight, MessageCircle, Mail, Check } from 'lucide-react';
 import { Navbar } from './components/Navbar';
 import { PortfolioCard } from './components/PortfolioCard';
 import { VideoLightbox } from './components/VideoLightbox';
 import {
   PORTFOLIO_PROJECTS,
-  STUDIO_SERVICES,
+  PRICING_TIERS,
+  PROCESS_STEPS,
+  PACKAGE_DISCLAIMER,
   WHATSAPP_CTA_URL,
   WHATSAPP_DISPLAY_NUMBER,
-  BRAND_LOGO_PATH,
+  STUDIO_EMAIL,
+  getPackageWhatsAppUrl,
+  getPackageMailtoUrl,
   PortfolioProject
 } from './data/portfolio';
 
-type FilterType = 'all' | 'commercial' | 'ugc';
-
 export default function App() {
-  const [activeFilter, setActiveFilter] = useState<FilterType>('all');
+  const [stageIndex, setStageIndex] = useState<number>(0);
   const [selectedProject, setSelectedProject] = useState<PortfolioProject | null>(null);
-  const [logoError, setLogoError] = useState(false);
 
-  const filteredProjects = useMemo(() => {
-    if (activeFilter === 'all') return PORTFOLIO_PROJECTS;
-    return PORTFOLIO_PROJECTS.filter((project) => project.filterKey === activeFilter);
-  }, [activeFilter]);
-
-  const jewelleryProject = PORTFOLIO_PROJECTS.find((p) => p.id === 'jewellery')!;
-  const fizzyProject = PORTFOLIO_PROJECTS.find((p) => p.id === 'fizzyup-orange')!;
-  const headphonesProject = PORTFOLIO_PROJECTS.find((p) => p.id === 'headphones')!;
-  const mayaProject = PORTFOLIO_PROJECTS.find((p) => p.id === 'maya-skincare')!;
-  const faceSerumProject = PORTFOLIO_PROJECTS.find((p) => p.id === 'face-serum-ugc')!;
+  const totalFilmsCount = PORTFOLIO_PROJECTS.length;
+  const formattedTotalFilms = String(totalFilmsCount).padStart(2, '0');
+  const activeStageProject = PORTFOLIO_PROJECTS[stageIndex] || PORTFOLIO_PROJECTS[0];
+  const nextStageIndex = (stageIndex + 1) % totalFilmsCount;
+  const nextStageProject = PORTFOLIO_PROJECTS[nextStageIndex];
 
   return (
-    <div className="min-h-screen bg-[#09080D] text-[#F4F0F5] flex flex-col relative selection:bg-[#E52B91]/30 selection:text-[#F4F0F5]">
-      {/* Top Navigation */}
+    <div
+      id="top"
+      className="min-h-screen w-full max-w-[100vw] overflow-x-hidden bg-black text-white flex flex-col relative selection:bg-[#2563EB] selection:text-white"
+    >
+      {/* Top 3-Zone Navigation */}
       <Navbar />
 
-      <main className="flex-1">
+      <main className="flex-1 w-full max-w-full overflow-x-hidden">
         {/* =========================================================
-            B. HERO SECTION
+            1. FULL-VIEWPORT CINEMATIC HERO
         ========================================================= */}
-        <section
-          id="home"
-          className="relative min-h-[88vh] flex items-center pt-28 pb-20 md:py-36 overflow-hidden border-b border-[#F4F0F5]/10"
-        >
-          {/* Controlled Atmospheric Light & Subtle Halftone Texture */}
-          <div
+        <section className="relative min-h-[88svh] md:h-[100svh] min-h-[560px] w-full overflow-hidden flex flex-col justify-between bg-black border-b border-white/15">
+          {/* Background Widescreen Real Estate Reel Loop */}
+          <video
+            key={PORTFOLIO_PROJECTS[0].videoSrc}
+            src={PORTFOLIO_PROJECTS[0].videoSrc}
+            poster={PORTFOLIO_PROJECTS[0].posterSrc}
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="metadata"
             aria-hidden="true"
-            className="pointer-events-none absolute -top-40 -left-40 w-[520px] h-[520px] rounded-full bg-[#5425A5]/20 blur-[130px]"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute top-1/3 right-0 w-[420px] h-[420px] rounded-full bg-[#E52B91]/12 blur-[140px]"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute top-20 right-10 w-64 h-64 halftone-surface opacity-45 hidden lg:block"
+            className="absolute inset-0 w-full h-full object-cover opacity-65 scale-[1.01]"
           />
 
-          <div className="max-w-7xl mx-auto px-6 md:px-10 w-full relative z-10">
-            <div className="max-w-4xl">
-              {/* Quiet Editorial Kicker (Unboxed Text) */}
-              <div className="flex items-center gap-3 text-xs md:text-sm tracking-widest uppercase text-[#F4F0F5]/70 font-medium mb-6">
-                <span className="text-[#E52B91] font-semibold">AEVANTA</span>
-                <span aria-hidden="true">·</span>
-                <span>AI-Powered Advertising Studio</span>
-              </div>
+          {/* Scanlines & Measured Contrast Scrim */}
+          <div aria-hidden="true" className="absolute inset-0 cinema-scrim pointer-events-none" />
 
-              {/* Dominant Display Headline */}
-              <h1
-                className="font-display font-extrabold tracking-tight text-[#F4F0F5] leading-[1.03] text-balance"
-                style={{ fontSize: 'clamp(2.5rem, 6vw, 5.25rem)' }}
+          {/* Top Spacer for Fixed Header */}
+          <div className="h-16 md:h-20" />
+
+          {/* Center Hero Copy */}
+          <div className="relative z-10 max-w-[1440px] w-full mx-auto px-4 sm:px-6 md:px-8 my-auto py-10 md:py-12">
+            <div className="flex items-center gap-2.5 font-mono-num text-[11px] sm:text-xs uppercase tracking-widest text-white/85 mb-4 sm:mb-5">
+              <span className="inline-block w-1.5 h-1.5 bg-[#2563EB] shrink-0" aria-hidden="true" />
+              <span>REAL ESTATE FILM PRODUCTION</span>
+            </div>
+
+            <h1
+              className="font-display font-black uppercase tracking-tight text-white leading-[0.98] max-w-5xl text-balance"
+              style={{ fontSize: 'clamp(2.1rem, 5.8vw, 5.5rem)' }}
+            >
+              CINEMATIC PROPERTY FILMS THAT MAKE LISTINGS STAND OUT.
+            </h1>
+
+            <p className="mt-5 sm:mt-6 text-sm sm:text-base md:text-xl text-white/80 max-w-2xl leading-relaxed font-normal">
+              AEVANTA transforms property photographs, footage and approved visual references into
+              cinematic AI-enhanced real estate videos.
+            </p>
+
+            <div className="mt-8 sm:mt-9 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 sm:gap-4">
+              <button
+                type="button"
+                onClick={() => setSelectedProject(PORTFOLIO_PROJECTS[0])}
+                className="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-mono-num text-xs uppercase tracking-wider font-medium transition-colors cursor-pointer"
               >
-                MAKE YOUR BRAND{' '}
-                <span className="bg-gradient-to-r from-[#F4F0F5] via-[#E52B91] to-[#426BFF] bg-clip-text text-transparent">
-                  IMPOSSIBLE TO IGNORE.
-                </span>
-              </h1>
+                <Play className="w-4 h-4 fill-current shrink-0" />
+                <span>Watch Featured Film (With Audio)</span>
+              </button>
 
-              {/* Supporting Copy */}
-              <p className="mt-7 text-base md:text-xl text-[#F4F0F5]/75 max-w-2xl leading-relaxed font-normal">
-                AI-powered commercials and UGC-style video ads designed to capture attention, tell
-                stories and move brands forward.
-              </p>
+              <a
+                href="#pricing"
+                className="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 bg-[#1F1F23] hover:bg-white hover:text-black text-white font-mono-num text-xs uppercase tracking-wider font-medium transition-colors"
+              >
+                <span>View Packages · From $199</span>
+                <ArrowUpRight className="w-4 h-4 shrink-0" />
+              </a>
+            </div>
+          </div>
 
-              {/* Hero CTAs */}
-              <div className="mt-10 flex flex-wrap items-center gap-4">
-                <a
-                  href="#work"
-                  className="inline-flex items-center justify-center gap-2.5 px-7 py-4 text-sm md:text-base font-display font-bold tracking-wide text-[#F4F0F5] bg-[#E52B91] hover:bg-[#E52B91]/90 diagonal-cut chromatic-btn whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#426BFF]"
-                >
-                  <Play className="w-4 h-4 fill-current" />
-                  <span>Explore Our Work</span>
-                </a>
-
-                <a
-                  href={WHATSAPP_CTA_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-2 px-7 py-4 text-sm md:text-base font-display font-bold tracking-wide text-[#F4F0F5] bg-[#17101F] border border-[#F4F0F5]/20 hover:border-[#426BFF] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E52B91]"
-                >
-                  <span>Let&apos;s Talk</span>
-                  <ArrowUpRight className="w-4 h-4 text-[#E52B91]" />
-                </a>
-              </div>
+          {/* Bottom 12-Column SpecSpot Metadata Strip */}
+          <div className="relative z-10 max-w-[1440px] w-full mx-auto px-4 sm:px-6 md:px-8 pb-5 pt-4 border-t border-white/15 grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-4 items-end font-mono-num text-[11px] sm:text-xs uppercase tracking-wider">
+            <div className="md:col-span-4 flex items-center gap-2.5 text-white">
+              <span className="inline-block w-1.5 h-1.5 bg-white shrink-0" aria-hidden="true" />
+              <span>REAL ESTATE FILM PRODUCTION</span>
+            </div>
+            <div className="md:col-span-4 text-white/60">
+              <span>20–30S FILMS · ESSENTIAL / SIGNATURE / EXCLUSIVE</span>
+            </div>
+            <div className="md:col-span-4 md:text-right text-white/80">
+              <a href="#work" className="hover:text-white transition-colors">
+                SCROLL TO FILMS ({totalFilmsCount}) ↓
+              </a>
             </div>
           </div>
         </section>
 
         {/* =========================================================
-            C. PORTFOLIO SECTION — SELECTED WORK
+            2. SELECTED PROPERTY FILMS (#work) — 3 Real Estate Films
         ========================================================= */}
-        <section
-          id="work"
-          className="py-24 md:py-32 border-b border-[#F4F0F5]/10 relative"
-        >
-          <div className="max-w-7xl mx-auto px-6 md:px-10">
-            {/* Section Header + Interactive Filter Controls */}
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-14">
-              <div>
-                <div className="text-xs font-mono-num uppercase tracking-widest text-[#E52B91] mb-3">
-                  01 · Portfolio Archive
+        <section id="work" className="pt-16 md:pt-28 pb-20 md:pb-24 border-b border-white/15 bg-black">
+          <div className="max-w-[1440px] mx-auto px-4 sm:px-6 md:px-8">
+            {/* SpecSpot Suptitle Row */}
+            <div className="flex items-center justify-between gap-2 font-mono-num text-[11px] sm:text-xs uppercase tracking-wider pb-5 sm:pb-6 border-b border-white/15">
+              <div className="flex items-center gap-2.5">
+                <span className="inline-block w-1.5 h-1.5 bg-white shrink-0" aria-hidden="true" />
+                <span>SELECTED PROPERTY FILMS</span>
+              </div>
+              <span className="text-white/55 hidden sm:inline">01 / 04</span>
+              <span className="text-white/60">{totalFilmsCount} FILMS IN ARCHIVE</span>
+            </div>
+
+            {/* Interactive Full-Bleed Screening Stage */}
+            <div className="mt-8 sm:mt-10 relative bg-[#0A0A0C] border border-white/15 overflow-hidden">
+              <div
+                onClick={() => setSelectedProject(activeStageProject)}
+                className="relative aspect-video max-h-[74svh] w-full bg-black overflow-hidden cursor-pointer group"
+              >
+                <video
+                  key={activeStageProject.videoSrc}
+                  src={activeStageProject.videoSrc}
+                  poster={activeStageProject.posterSrc}
+                  autoPlay
+                  muted
+                  loop
+                  playsInline
+                  preload="metadata"
+                  className="w-full h-full object-cover"
+                />
+
+                {/* Scanlines + Vignette Scrim */}
+                <div className="absolute inset-0 cinema-scrim pointer-events-none" />
+
+                {/* Top-Frame SpecSpot Overlay */}
+                <div className="absolute top-3 left-3 right-3 md:top-6 md:left-8 md:right-8 flex items-center justify-between font-mono-num text-[11px] md:text-xs uppercase tracking-wider pointer-events-none">
+                  <div className="flex items-center gap-2 bg-black/70 px-2.5 py-1 border border-white/10">
+                    <span className="inline-block w-1.5 h-1.5 bg-white shrink-0" />
+                    <span>FEATURED SCREENING</span>
+                  </div>
+                  <span className="px-2.5 py-1 bg-black/75 border border-white/15">
+                    {activeStageProject.index} / {formattedTotalFilms}
+                  </span>
                 </div>
-                <h2 className="font-display text-3xl md:text-5xl font-extrabold tracking-tight text-[#F4F0F5] text-balance">
-                  Selected Work
-                </h2>
-                <p className="mt-3 text-base md:text-lg text-[#F4F0F5]/70 max-w-xl">
-                  A collection of visual stories created for modern brands.
-                </p>
+
+                {/* Center Play With Sound Button */}
+                <div className="absolute inset-0 flex items-center justify-center p-4 md:p-6">
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setSelectedProject(activeStageProject);
+                    }}
+                    className="inline-flex items-center gap-2.5 px-4 py-2.5 md:px-6 md:py-3.5 bg-[#2563EB] group-hover:bg-[#1D4ED8] text-white font-mono-num text-[11px] md:text-xs uppercase tracking-wider font-medium shadow-2xl transition-transform duration-200 group-hover:scale-105 cursor-pointer"
+                  >
+                    <Play className="w-3.5 h-3.5 md:w-4 md:h-4 fill-current shrink-0" />
+                    <span className="whitespace-nowrap">Play with Audio</span>
+                  </button>
+                </div>
+
+                {/* Desktop-Only Bottom 12-Column Film Metadata Overlay */}
+                <div className="hidden md:grid absolute left-0 right-0 bottom-0 p-8 grid-cols-12 gap-4 items-end pointer-events-none bg-gradient-to-t from-black/95 via-black/60 to-transparent">
+                  <div className="col-span-6">
+                    <div className="font-mono-num text-xs uppercase tracking-wider text-white/60 mb-1">
+                      {activeStageProject.category}
+                    </div>
+                    <h2 className="font-display text-2xl lg:text-4xl font-black uppercase tracking-tight text-white">
+                      {activeStageProject.title}
+                    </h2>
+                  </div>
+
+                  <dl className="col-span-2 font-mono-num text-xs uppercase">
+                    <dt className="text-white/50 mb-1">LOCATION</dt>
+                    <dd className="text-white">{activeStageProject.location}</dd>
+                  </dl>
+
+                  <dl className="col-span-3 font-mono-num text-xs uppercase">
+                    <dt className="text-white/50 mb-1">DELIVERABLE</dt>
+                    <dd className="text-white">{activeStageProject.deliverable}</dd>
+                  </dl>
+
+                  <dl className="col-span-1 text-right font-mono-num text-xs uppercase">
+                    <dt className="text-white/50 mb-1">TIME</dt>
+                    <dd className="text-white">{activeStageProject.duration}</dd>
+                  </dl>
+                </div>
               </div>
 
-              {/* Functional Segmented Filter Buttons */}
-              <div
-                role="group"
-                aria-label="Filter portfolio projects by category"
-                className="inline-flex items-center p-1 bg-[#17101F] border border-[#F4F0F5]/12 self-start md:self-auto"
-              >
+              {/* Mobile-Only Film Metadata Strip (Below Video to Prevent Overlap) */}
+              <div className="md:hidden p-4 sm:p-5 bg-[#0A0A0C] border-t border-white/15 space-y-3">
+                <div>
+                  <div className="font-mono-num text-[11px] uppercase tracking-wider text-white/55 mb-1">
+                    {activeStageProject.category}
+                  </div>
+                  <h2 className="font-display text-lg sm:text-xl font-black uppercase tracking-tight text-white leading-snug">
+                    {activeStageProject.title}
+                  </h2>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3 pt-3 border-t border-white/10 font-mono-num text-[11px] uppercase">
+                  <div>
+                    <div className="text-white/45 mb-0.5">LOCATION</div>
+                    <div className="text-white">{activeStageProject.location}</div>
+                  </div>
+                  <div className="text-right">
+                    <div className="text-white/45 mb-0.5">TIME</div>
+                    <div className="text-white">{activeStageProject.duration}</div>
+                  </div>
+                  <div className="col-span-2 pt-1">
+                    <div className="text-white/45 mb-0.5">DELIVERABLE</div>
+                    <div className="text-white">{activeStageProject.deliverable}</div>
+                  </div>
+                </div>
+              </div>
+
+              {/* SpecSpot Full-Width Switcher Bar */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 border-t border-white/15">
                 <button
                   type="button"
-                  onClick={() => setActiveFilter('all')}
-                  className={`px-4 py-2 text-xs font-display font-bold tracking-wide transition-colors whitespace-nowrap shrink-0 ${
-                    activeFilter === 'all'
-                      ? 'bg-[#E52B91] text-[#F4F0F5]'
-                      : 'text-[#F4F0F5]/70 hover:text-[#F4F0F5]'
-                  }`}
+                  onClick={() => setSelectedProject(activeStageProject)}
+                  className="spec-bar py-3.5 px-4 font-mono-num text-xs uppercase tracking-wider text-center border-b sm:border-b-0 sm:border-r border-white/15 cursor-pointer truncate"
                 >
-                  All Work (5)
+                  ▶ Play Film {activeStageProject.index} with Audio ({activeStageProject.duration})
                 </button>
                 <button
                   type="button"
-                  onClick={() => setActiveFilter('commercial')}
-                  className={`px-4 py-2 text-xs font-display font-bold tracking-wide transition-colors whitespace-nowrap shrink-0 ${
-                    activeFilter === 'commercial'
-                      ? 'bg-[#E52B91] text-[#F4F0F5]'
-                      : 'text-[#F4F0F5]/70 hover:text-[#F4F0F5]'
-                  }`}
+                  onClick={() => setStageIndex(nextStageIndex)}
+                  className="spec-bar py-3.5 px-4 font-mono-num text-xs uppercase tracking-wider text-center cursor-pointer truncate"
                 >
-                  Commercials (3)
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setActiveFilter('ugc')}
-                  className={`px-4 py-2 text-xs font-display font-bold tracking-wide transition-colors whitespace-nowrap shrink-0 ${
-                    activeFilter === 'ugc'
-                      ? 'bg-[#E52B91] text-[#F4F0F5]'
-                      : 'text-[#F4F0F5]/70 hover:text-[#F4F0F5]'
-                  }`}
-                >
-                  AI UGC Ads (2)
+                  Next Stage Film {nextStageProject.index}: {nextStageProject.location} →
                 </button>
               </div>
             </div>
 
-            {/* Editorial Asymmetric Layout when viewing all 5 projects */}
-            {activeFilter === 'all' ? (
-              <div className="space-y-8">
-                {/* Row 1: Wide Commercials Column (8 cols) + Vertical Social Commercial Column (4 cols) */}
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
-                  <div className="lg:col-span-8 flex flex-col gap-8">
-                    <PortfolioCard
-                      project={jewelleryProject}
-                      onOpen={setSelectedProject}
-                    />
-                    <PortfolioCard
-                      project={headphonesProject}
-                      onOpen={setSelectedProject}
-                    />
-                  </div>
-
-                  <div className="lg:col-span-4 flex flex-col gap-8 justify-between">
-                    <PortfolioCard
-                      project={fizzyProject}
-                      onOpen={setSelectedProject}
-                      className="flex-1"
-                    />
-
-                    {/* Restrained Editorial Studio Callout Panel */}
-                    <div className="p-7 bg-[#17101F] border border-[#F4F0F5]/10 relative overflow-hidden">
-                      <div
-                        aria-hidden="true"
-                        className="pointer-events-none absolute top-0 right-0 w-24 h-24 halftone-purple opacity-60"
-                      />
-                      <div className="text-xs font-mono-num text-[#426BFF] uppercase tracking-wider mb-2">
-                        Multi-Format Delivery
-                      </div>
-                      <h3 className="font-display text-xl font-bold text-[#F4F0F5] text-balance">
-                        Built for 16:9 Cinema &amp; 9:16 Social Feeds.
-                      </h3>
-                      <p className="mt-2.5 text-sm text-[#F4F0F5]/70 leading-relaxed">
-                        Every campaign is framed and paced for the platform where your audience
-                        watches—from widescreen product launches to vertical social reels.
-                      </p>
-                      <div className="mt-5 pt-4 border-t border-[#F4F0F5]/10">
-                        <a
-                          href={WHATSAPP_CTA_URL}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-2 text-xs font-display font-bold uppercase tracking-wider text-[#E52B91] hover:text-[#F4F0F5] transition-colors whitespace-nowrap"
-                        >
-                          <span>Discuss a Project</span>
-                          <ArrowUpRight className="w-4 h-4" />
-                        </a>
-                      </div>
-                    </div>
-                  </div>
+            {/* 3-Film Portfolio Grid */}
+            <div className="mt-12 sm:mt-16">
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-8">
+                <div>
+                  <h3 className="font-display text-2xl md:text-3xl font-extrabold uppercase tracking-tight text-white">
+                    All Property Films ({totalFilmsCount})
+                  </h3>
+                  <p className="text-xs sm:text-sm text-white/60 mt-1">
+                    Tap any film below to play full-screen with stereo audio.
+                  </p>
                 </div>
-
-                {/* Row 2: Two AI UGC Video Advertisements Side-by-Side */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                  <PortfolioCard
-                    project={mayaProject}
-                    onOpen={setSelectedProject}
-                  />
-                  <PortfolioCard
-                    project={faceSerumProject}
-                    onOpen={setSelectedProject}
-                  />
+                <div className="font-mono-num text-[11px] sm:text-xs uppercase tracking-wider text-white/55">
+                  H.264 1080P · STEREO AAC AUDIO
                 </div>
               </div>
-            ) : (
-              /* Filtered View Grid */
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
-                {filteredProjects.map((project) => (
+
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
+                {PORTFOLIO_PROJECTS.map((project) => (
                   <PortfolioCard
                     key={project.id}
                     project={project}
-                    onOpen={setSelectedProject}
+                    totalCount={totalFilmsCount}
+                    onOpen={(proj) => setSelectedProject(proj)}
                   />
                 ))}
               </div>
-            )}
+            </div>
           </div>
         </section>
 
         {/* =========================================================
-            E. SERVICES SECTION
+            3. PRICING PACKAGES (#pricing) — ESSENTIAL ($199) / SIGNATURE ($350) / EXCLUSIVE ($600)
         ========================================================= */}
-        <section
-          id="services"
-          className="py-24 md:py-32 border-b border-[#F4F0F5]/10 bg-[#09080D] relative"
-        >
-          <div className="max-w-7xl mx-auto px-6 md:px-10">
-            <div className="max-w-2xl mb-16">
-              <div className="text-xs font-mono-num uppercase tracking-widest text-[#E52B91] mb-3">
-                02 · Capabilities
+        <section id="pricing" className="py-16 md:py-28 border-b border-white/15 bg-black">
+          <div className="max-w-[1440px] mx-auto px-4 sm:px-6 md:px-8">
+            {/* SpecSpot Suptitle Row */}
+            <div className="flex items-center justify-between gap-2 font-mono-num text-[11px] sm:text-xs uppercase tracking-wider pb-5 sm:pb-6 border-b border-white/15">
+              <div className="flex items-center gap-2.5">
+                <span className="inline-block w-1.5 h-1.5 bg-white shrink-0" aria-hidden="true" />
+                <span>PACKAGES &amp; PRICING</span>
               </div>
-              <h2 className="font-display text-3xl md:text-5xl font-extrabold tracking-tight text-[#F4F0F5] text-balance">
-                Services
+              <span className="text-white/55 hidden sm:inline">02 / 04</span>
+              <span className="text-white/60">REAL ESTATE FILM PRODUCTION</span>
+            </div>
+
+            {/* Pricing Headline */}
+            <div className="mt-10 sm:mt-12 max-w-3xl">
+              <h2
+                className="font-display font-black uppercase tracking-tight text-white leading-[1.02] text-balance"
+                style={{ fontSize: 'clamp(1.85rem, 4.2vw, 3.75rem)' }}
+              >
+                CINEMATIC PROPERTY FILMS THAT MAKE LISTINGS STAND OUT.
               </h2>
-              <p className="mt-3 text-base md:text-lg text-[#F4F0F5]/70">
-                Focused creative production tailored for modern brand storytelling.
+              <p className="mt-4 text-sm sm:text-base md:text-lg text-white/70 leading-relaxed">
+                AEVANTA transforms property photographs, footage and approved visual references
+                into cinematic AI-enhanced real estate videos.
               </p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-              {STUDIO_SERVICES.map((service) => (
+            {/* 3 Pricing Packages Grid */}
+            <div className="mt-10 sm:mt-14 grid grid-cols-1 lg:grid-cols-3 gap-6 md:gap-8 items-stretch">
+              {PRICING_TIERS.map((tier) => (
                 <div
-                  key={service.index}
-                  className="editorial-panel p-8 md:p-9 flex flex-col justify-between relative overflow-hidden"
+                  key={tier.index}
+                  className={`flex flex-col justify-between p-6 sm:p-8 bg-[#0A0A0C] border overflow-hidden transition-colors ${
+                    tier.featured
+                      ? 'border-[#2563EB] ring-1 ring-[#2563EB]/50'
+                      : 'border-white/15 hover:border-white/35'
+                  }`}
                 >
-                  {/* Top Subtle Gradient Bar */}
-                  <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-[#5425A5] via-[#E52B91] to-[#426BFF] opacity-75" />
-
                   <div>
-                    <span className="font-mono-num text-sm font-semibold text-[#E52B91]">
-                      {service.index}
-                    </span>
-                    <h3 className="font-display text-2xl font-bold text-[#F4F0F5] mt-4 text-balance">
-                      {service.title}
-                    </h3>
-                    <p className="mt-4 text-base text-[#F4F0F5]/75 leading-relaxed">
-                      {service.description}
-                    </p>
+                    {/* Plan Header */}
+                    <div className="flex items-center justify-between gap-4 font-mono-num text-xs uppercase tracking-wider">
+                      <span className="text-white/55">PACKAGE {tier.index}</span>
+                      {tier.featured && (
+                        <span className="text-[#2563EB] font-semibold">RECOMMENDED</span>
+                      )}
+                    </div>
+
+                    <div className="mt-4 pb-6 border-b border-white/12 flex flex-wrap items-baseline justify-between gap-3">
+                      <h3 className="font-display text-2xl md:text-3xl font-extrabold uppercase tracking-tight text-white">
+                        {tier.name}
+                      </h3>
+                      <span className="font-display text-4xl md:text-5xl font-black tracking-tight text-white font-mono-num">
+                        {tier.price}
+                      </span>
+                    </div>
+
+                    {/* Key Spec Summary Line (Unboxed Text with · Separators) */}
+                    <div className="py-4 border-b border-white/12 flex flex-wrap items-center gap-2 font-mono-num text-xs uppercase tracking-wider text-white/85">
+                      <span>{tier.videoCount}</span>
+                      <span aria-hidden="true" className="text-white/40">
+                        ·
+                      </span>
+                      <span>{tier.durationSpec}</span>
+                      <span aria-hidden="true" className="text-white/40">
+                        ·
+                      </span>
+                      <span className="text-[#2563EB] font-semibold">{tier.revisionsSpec}</span>
+                    </div>
+
+                    {/* Feature List */}
+                    <ul className="mt-6 space-y-3.5 text-sm md:text-base text-white/80">
+                      {tier.features.map((feat) => (
+                        <li key={feat} className="flex items-start gap-3">
+                          <Check className="w-4 h-4 text-[#2563EB] shrink-0 mt-1" />
+                          <span>{feat}</span>
+                        </li>
+                      ))}
+                    </ul>
                   </div>
 
-                  <div className="mt-8 pt-5 border-t border-[#F4F0F5]/10 text-xs text-[#F4F0F5]/55">
-                    {service.formats}
+                  {/* Contained Action Buttons (WhatsApp + Email) */}
+                  <div className="mt-8 pt-6 border-t border-white/12 flex flex-col gap-2.5">
+                    <a
+                      href={getPackageWhatsAppUrl(tier.name, tier.price)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={`w-full py-3.5 px-4 font-mono-num text-xs uppercase tracking-wider font-medium text-center flex items-center justify-center gap-2 transition-colors ${
+                        tier.featured
+                          ? 'bg-[#2563EB] hover:bg-[#1D4ED8] text-white'
+                          : 'spec-bar'
+                      }`}
+                    >
+                      <span className="truncate">
+                        Select {tier.name} — {tier.price}
+                      </span>
+                      <ArrowUpRight className="w-4 h-4 shrink-0" />
+                    </a>
+                    <a
+                      href={getPackageMailtoUrl(tier.name, tier.price)}
+                      className="w-full py-2.5 px-4 font-mono-num text-xs uppercase tracking-wider text-center text-white/65 hover:text-white transition-colors truncate"
+                    >
+                      Inquire via Email · {STUDIO_EMAIL}
+                    </a>
                   </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Compliance & Approval Note */}
+            <p className="mt-8 text-xs md:text-sm text-white/55 italic max-w-4xl leading-relaxed">
+              *{PACKAGE_DISCLAIMER}
+            </p>
+          </div>
+        </section>
+
+        {/* =========================================================
+            4. OUR PROCESS (#process) — 4 Steps
+        ========================================================= */}
+        <section id="process" className="py-16 md:py-28 border-b border-white/15 bg-black">
+          <div className="max-w-[1440px] mx-auto px-4 sm:px-6 md:px-8">
+            {/* SpecSpot Suptitle Row */}
+            <div className="flex items-center justify-between gap-2 font-mono-num text-[11px] sm:text-xs uppercase tracking-wider pb-5 sm:pb-6 border-b border-white/15">
+              <div className="flex items-center gap-2.5">
+                <span className="inline-block w-1.5 h-1.5 bg-white shrink-0" aria-hidden="true" />
+                <span>OUR PROCESS</span>
+              </div>
+              <span className="text-white/55 hidden sm:inline">03 / 04</span>
+              <span className="text-white/60">4-STEP PRODUCTION WORKFLOW</span>
+            </div>
+
+            <div className="mt-10 sm:mt-12 max-w-2xl">
+              <h2
+                className="font-display font-black uppercase tracking-tight text-white leading-[1.02]"
+                style={{ fontSize: 'clamp(1.85rem, 3.8vw, 3.25rem)' }}
+              >
+                OUR PROCESS
+              </h2>
+            </div>
+
+            <div className="mt-10 sm:mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              {PROCESS_STEPS.map((step) => (
+                <div
+                  key={step.index}
+                  className="cinema-card p-6 sm:p-8 flex flex-col justify-between gap-5"
+                >
+                  <span className="font-mono-num text-sm font-semibold text-[#2563EB]">
+                    {step.index}
+                  </span>
+                  <p className="font-display text-lg md:text-xl font-bold text-white leading-snug">
+                    {step.title}
+                  </p>
                 </div>
               ))}
             </div>
@@ -303,225 +441,151 @@ export default function App() {
         </section>
 
         {/* =========================================================
-            F. ABOUT SECTION
+            5. START YOUR PROJECT & FOOTER (#contact)
         ========================================================= */}
-        <section
-          id="about"
-          className="py-24 md:py-32 border-b border-[#F4F0F5]/10 bg-[#17101F]/40 relative overflow-hidden"
-        >
-          <div className="max-w-7xl mx-auto px-6 md:px-10">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
-              {/* Left Column: Studio Narrative & Founder */}
-              <div className="lg:col-span-7">
-                <div className="text-xs font-mono-num uppercase tracking-widest text-[#E52B91] mb-3">
-                  03 · About AEVANTA
-                </div>
-                <h2 className="font-display text-3xl md:text-5xl font-extrabold tracking-tight text-[#F4F0F5] leading-tight text-balance">
-                  A DIFFERENT WAY TO CREATE.
-                </h2>
-
-                <p className="mt-6 text-base md:text-xl text-[#F4F0F5]/80 leading-relaxed max-w-2xl">
-                  AEVANTA is an independent AI-powered advertising studio exploring new ways to
-                  create compelling visual experiences for modern brands. We combine creative
-                  direction, AI-assisted production and thoughtful editing to turn product stories
-                  into engaging advertisements.
-                </p>
-
-                {/* Unboxed Editorial Founder Attribution */}
-                <div className="mt-10 pt-8 border-t border-[#F4F0F5]/12 flex flex-wrap items-center gap-x-8 gap-y-4">
-                  <div>
-                    <div className="text-xs uppercase tracking-widest text-[#F4F0F5]/55">
-                      Founder
-                    </div>
-                    <div className="font-display text-2xl font-bold text-[#F4F0F5] mt-1">
-                      Aswin
-                    </div>
-                  </div>
-
-                  <span aria-hidden="true" className="text-[#F4F0F5]/20 text-2xl hidden sm:inline">
-                    /
-                  </span>
-
-                  <div>
-                    <div className="text-xs uppercase tracking-widest text-[#F4F0F5]/55">
-                      Positioning
-                    </div>
-                    <div className="font-display text-lg font-semibold text-[#F4F0F5]/90 mt-1">
-                      AI-Powered Advertising Studio
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Right Column: Official AEVANTA Studio Identity Frame */}
-              <div className="lg:col-span-5">
-                <div className="editorial-panel p-3 bg-[#17101F] relative">
-                  {!logoError ? (
-                    <img
-                      src={BRAND_LOGO_PATH}
-                      alt="AEVANTA — AI-Powered Advertising Studio"
-                      referrerPolicy="no-referrer"
-                      onError={() => setLogoError(true)}
-                      className="w-full h-auto object-cover border border-[#F4F0F5]/10"
-                    />
-                  ) : (
-                    <div className="aspect-video flex flex-col items-center justify-center bg-[#09080D] p-8 text-center">
-                      <span className="font-display text-3xl font-extrabold tracking-tight text-[#F4F0F5]">
-                        AEVANTA
-                      </span>
-                      <span className="text-xs text-[#E52B91] mt-2 uppercase tracking-widest">
-                        Visuals That Move Brands Forward.
-                      </span>
-                    </div>
-                  )}
-                  <div className="px-2 pt-3 pb-1 flex items-center justify-between text-xs text-[#F4F0F5]/60">
-                    <span>AEVANTA Studio Identity</span>
-                    <span aria-hidden="true">·</span>
-                    <span>Visuals That Move Brands Forward.</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* =========================================================
-            G. CONTACT SECTION
-        ========================================================= */}
-        <section
+        <footer
           id="contact"
-          className="py-24 md:py-36 relative overflow-hidden bg-[#09080D]"
+          className="relative min-h-[65svh] flex flex-col justify-between bg-black pt-16 md:pt-20 pb-8 overflow-hidden"
         >
-          {/* Controlled Radial Glow */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute bottom-0 left-1/2 -translate-x-1/2 w-[640px] h-[320px] rounded-full bg-[#5425A5]/20 blur-[140px]"
-          />
-
-          <div className="max-w-5xl mx-auto px-6 md:px-10 relative z-10">
-            <div className="editorial-panel p-8 sm:p-12 md:p-16 relative overflow-hidden">
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute top-0 right-0 w-48 h-48 halftone-surface opacity-45"
-              />
-
-              <div className="text-xs font-mono-num uppercase tracking-widest text-[#E52B91] mb-4">
-                04 · Direct Inquiry
+          <div className="max-w-[1440px] w-full mx-auto px-4 sm:px-6 md:px-8">
+            {/* SpecSpot Suptitle Row */}
+            <div className="flex items-center justify-between gap-2 font-mono-num text-[11px] sm:text-xs uppercase tracking-wider pb-5 sm:pb-6 border-b border-white/15">
+              <div className="flex items-center gap-2.5">
+                <span className="inline-block w-1.5 h-1.5 bg-white shrink-0" aria-hidden="true" />
+                <span>START YOUR PROJECT</span>
               </div>
+              <span className="text-white/55 hidden sm:inline">04 / 04</span>
+              <span className="text-white/60">AEVANTA STUDIO</span>
+            </div>
 
+            {/* Main Contact Callout */}
+            <div className="mt-10 sm:mt-14 max-w-4xl">
               <h2
-                className="font-display font-extrabold tracking-tight text-[#F4F0F5] leading-[1.06] text-balance max-w-3xl"
-                style={{ fontSize: 'clamp(2rem, 4.5vw, 3.75rem)' }}
+                className="font-display font-black uppercase tracking-tight text-white leading-[0.98] text-balance"
+                style={{ fontSize: 'clamp(2rem, 5.2vw, 4.75rem)' }}
               >
-                HAVE A PRODUCT THAT DESERVES ATTENTION?
+                START YOUR PROJECT
               </h2>
-
-              <p className="mt-4 text-lg md:text-2xl text-[#F4F0F5]/80 font-normal">
-                Let&apos;s create something worth watching.
+              <p className="mt-4 sm:mt-5 text-base sm:text-lg md:text-2xl text-white/80 max-w-2xl">
+                Contact AEVANTA to discuss your next property campaign.
               </p>
 
-              <div className="mt-10 flex flex-col sm:flex-row sm:items-center gap-6">
+              {/* Direct Contact Cards (WhatsApp + Email) */}
+              <div className="mt-8 sm:mt-10 grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-6 max-w-2xl">
                 <a
                   href={WHATSAPP_CTA_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-3 px-8 py-4 text-base font-display font-bold tracking-wide text-[#F4F0F5] bg-[#E52B91] hover:bg-[#E52B91]/90 diagonal-cut chromatic-btn whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#426BFF]"
+                  className="cinema-card p-5 sm:p-6 flex flex-col justify-between gap-4 group overflow-hidden"
                 >
-                  <MessageCircle className="w-5 h-5" />
-                  <span>Start a Conversation</span>
+                  <div className="flex items-center justify-between font-mono-num text-xs uppercase tracking-wider text-white/60">
+                    <span>WHATSAPP DIRECT</span>
+                    <MessageCircle className="w-4 h-4 text-[#2563EB] shrink-0" />
+                  </div>
+                  <div>
+                    <div className="font-mono-num text-base sm:text-xl font-semibold text-white group-hover:text-[#2563EB] transition-colors">
+                      {WHATSAPP_DISPLAY_NUMBER}
+                    </div>
+                    <div className="font-mono-num text-xs uppercase tracking-wider text-white/50 mt-1">
+                      Discuss Your Property Campaign →
+                    </div>
+                  </div>
                 </a>
 
-                <div className="flex flex-col">
-                  <span className="text-xs uppercase tracking-widest text-[#F4F0F5]/55">
-                    WhatsApp Direct
-                  </span>
-                  <a
-                    href={WHATSAPP_CTA_URL}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="font-mono-num text-base md:text-lg font-semibold text-[#F4F0F5] hover:text-[#E52B91] transition-colors mt-0.5 whitespace-nowrap"
-                  >
-                    {WHATSAPP_DISPLAY_NUMBER}
-                  </a>
-                </div>
+                <a
+                  href={`mailto:${STUDIO_EMAIL}`}
+                  className="cinema-card p-5 sm:p-6 flex flex-col justify-between gap-4 group overflow-hidden"
+                >
+                  <div className="flex items-center justify-between font-mono-num text-xs uppercase tracking-wider text-white/60">
+                    <span>STUDIO EMAIL</span>
+                    <Mail className="w-4 h-4 text-[#2563EB] shrink-0" />
+                  </div>
+                  <div>
+                    <div className="font-mono-num text-base sm:text-xl font-semibold text-white group-hover:text-[#2563EB] transition-colors truncate">
+                      {STUDIO_EMAIL}
+                    </div>
+                    <div className="font-mono-num text-xs uppercase tracking-wider text-white/50 mt-1">
+                      Send Property Photographs &amp; Brief →
+                    </div>
+                  </div>
+                </a>
               </div>
-            </div>
-          </div>
-        </section>
-      </main>
 
-      {/* =========================================================
-          H. FOOTER
-      ========================================================= */}
-      <footer className="border-t border-[#F4F0F5]/10 bg-[#09080D] py-14">
-        <div className="max-w-7xl mx-auto px-6 md:px-10">
-          <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-8 pb-10 border-b border-[#F4F0F5]/10">
-            <div>
-              <a
-                href="#home"
-                className="font-display text-2xl font-extrabold tracking-tight text-[#F4F0F5] hover:text-[#E52B91] transition-colors"
-              >
-                AEVANTA
-              </a>
-              <p className="mt-1.5 text-sm text-[#F4F0F5]/65">
-                Visuals That Move Brands Forward.
+              <p className="mt-8 text-xs text-white/50 italic max-w-2xl leading-relaxed">
+                *{PACKAGE_DISCLAIMER}
               </p>
             </div>
-
-            <nav
-              aria-label="Footer Navigation"
-              className="flex flex-wrap items-center gap-6 md:gap-8 text-sm text-[#F4F0F5]/70"
-            >
-              <a href="#home" className="hover:text-[#F4F0F5] transition-colors whitespace-nowrap">
-                Home
-              </a>
-              <a href="#work" className="hover:text-[#F4F0F5] transition-colors whitespace-nowrap">
-                Work
-              </a>
-              <a
-                href="#services"
-                className="hover:text-[#F4F0F5] transition-colors whitespace-nowrap"
-              >
-                Services
-              </a>
-              <a href="#about" className="hover:text-[#F4F0F5] transition-colors whitespace-nowrap">
-                About
-              </a>
-              <a
-                href="#contact"
-                className="hover:text-[#F4F0F5] transition-colors whitespace-nowrap"
-              >
-                Contact
-              </a>
-            </nav>
           </div>
 
-          <div className="pt-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#F4F0F5]/50">
-            <p>© {new Date().getFullYear()} AEVANTA. Founded by Aswin. All rights reserved.</p>
+          {/* Bottom 12-Column SpecSpot Footer Grid + Full-Width Action Bar */}
+          <div className="max-w-[1440px] w-full mx-auto px-4 sm:px-6 md:px-8 mt-16 sm:mt-20 pt-8 border-t border-white/15">
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-8 items-end font-mono-num text-xs uppercase tracking-wider">
+              <div className="md:col-span-4 flex flex-col gap-1.5">
+                <span className="font-display text-2xl font-black tracking-tight text-white">
+                  AEVANTA
+                </span>
+                <span className="text-white/55">
+                  REAL ESTATE FILM PRODUCTION · FOUNDED BY ASWIN
+                </span>
+                <span className="text-white/45">© {new Date().getFullYear()} AEVANTA.IN</span>
+              </div>
+
+              <div className="md:col-span-4 flex flex-col gap-1.5">
+                <a
+                  href={WHATSAPP_CTA_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-white/75 hover:text-white transition-colors"
+                >
+                  WHATSAPP: {WHATSAPP_DISPLAY_NUMBER}
+                </a>
+                <a
+                  href={`mailto:${STUDIO_EMAIL}`}
+                  className="text-white/75 hover:text-white transition-colors"
+                >
+                  EMAIL: {STUDIO_EMAIL}
+                </a>
+              </div>
+
+              <div className="md:col-span-4 flex flex-wrap md:justify-end gap-5 sm:gap-6 text-white/70">
+                <a href="#work" className="hover:text-white transition-colors">
+                  FILMS
+                </a>
+                <a href="#pricing" className="hover:text-white transition-colors">
+                  PRICING
+                </a>
+                <a href="#process" className="hover:text-white transition-colors">
+                  PROCESS
+                </a>
+                <a href="#top" className="hover:text-white transition-colors">
+                  ↑ TOP
+                </a>
+              </div>
+            </div>
+
+            {/* Full-Width SpecSpot Footer CTA Bar */}
             <a
               href={WHATSAPP_CTA_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:text-[#F4F0F5] transition-colors font-mono-num whitespace-nowrap"
+              className="mt-6 block w-full py-3.5 px-4 spec-bar font-mono-num text-xs uppercase tracking-widest text-center truncate"
             >
-              WhatsApp · {WHATSAPP_DISPLAY_NUMBER}
+              Start Your Project · WhatsApp {WHATSAPP_DISPLAY_NUMBER}
             </a>
           </div>
-        </div>
-      </footer>
+        </footer>
+      </main>
 
-      {/* Floating WhatsApp Contact Button (Mobile & Desktop) */}
+      {/* Floating WhatsApp Contact Button */}
       <a
         href={WHATSAPP_CTA_URL}
         target="_blank"
         rel="noopener noreferrer"
-        aria-label="Contact AEVANTA on WhatsApp"
-        className="fixed bottom-6 right-6 z-30 inline-flex items-center gap-2.5 px-4 py-3 bg-[#17101F]/95 hover:bg-[#E52B91] text-[#F4F0F5] border border-[#E52B91]/60 shadow-lg chromatic-btn transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#426BFF]"
+        aria-label="Chat with AEVANTA on WhatsApp"
+        className="fixed bottom-4 right-4 sm:bottom-5 sm:right-5 z-30 inline-flex items-center gap-2 px-3.5 py-2.5 sm:px-4 sm:py-3 bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-mono-num text-xs uppercase tracking-wider font-medium shadow-2xl transition-colors"
       >
-        <MessageCircle className="w-5 h-5 text-[#E52B91] group-hover:text-[#F4F0F5] shrink-0" />
-        <span className="font-display text-xs font-bold tracking-wide whitespace-nowrap">
-          WhatsApp Us
-        </span>
+        <MessageCircle className="w-4 h-4 shrink-0" />
+        <span className="whitespace-nowrap">WhatsApp Us</span>
       </a>
 
       {/* Fullscreen Video Lightbox */}

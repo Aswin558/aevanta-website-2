@@ -2,127 +2,174 @@ export interface PortfolioProject {
   id: string;
   index: string;
   title: string;
+  subtitle: string;
   category: string;
-  filterKey: 'ugc' | 'commercial';
+  location: string;
+  deliverable: string;
   videoSrc: string;
   posterSrc: string;
-  aspectRatio: '16:9' | '9:16';
+  aspectRatio: '16:9';
   duration: string;
-  featuredSpan?: 'wide' | 'vertical' | 'standard';
   description: string;
 }
 
-export const WHATSAPP_CTA_URL =
-  'https://wa.me/917401543641?text=Hi%20AEVANTA%21%20I%20came%20across%20your%20portfolio%20and%20would%20like%20to%20discuss%20an%20advertising%20project.';
-
 export const WHATSAPP_DISPLAY_NUMBER = '+91 7401543641';
+export const STUDIO_EMAIL = 'aswin@aevanta.in';
+
+export const WHATSAPP_CTA_URL =
+  'https://wa.me/917401543641?text=Hi%20AEVANTA%21%20I%20would%20like%20to%20discuss%20our%20next%20property%20campaign.';
+
+export function getPackageWhatsAppUrl(planName: string, price: string): string {
+  const message = `Hi AEVANTA! I would like to inquire about the ${planName} (${price}) real estate film package.`;
+  return `https://wa.me/917401543641?text=${encodeURIComponent(message)}`;
+}
+
+export function getPackageMailtoUrl(planName: string, price: string): string {
+  const subject = `Project Inquiry: ${planName} (${price}) — AEVANTA Real Estate Film Production`;
+  const body = `Hi Aswin,\n\nI would like to discuss the ${planName} (${price}) package for our next property campaign.\n\nProperty details / references:\n`;
+  return `mailto:${STUDIO_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+}
 
 export const BRAND_LOGO_PATH = '/assets/aevanta-logo.png';
 
 /**
- * Central portfolio data mapping each of the five supplied portfolio videos
- * to its stable root-relative static MP4 and poster paths inside public/assets/.
+ * Central portfolio data mapping all three Real Estate AI videos
+ * to their stable root-relative static MP4 and poster paths inside public/assets/.
  */
 export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
   {
-    id: 'jewellery',
+    id: 'property-1',
     index: '01',
-    title: 'Jewellery Commercial',
-    category: 'Cinematic Product Commercial',
-    filterKey: 'commercial',
-    videoSrc: '/assets/videos/jewellery.mp4',
-    posterSrc: '/assets/posters/jewellery.jpg',
+    title: 'The Sanctuary Villa — Architectural Property Film',
+    subtitle: 'Day-to-Night Exterior & Interior Cinema',
+    category: 'Cinematic Property Film',
+    location: 'Luxury Villa Residence',
+    deliverable: '16:9 Widescreen · Day & Twilight Cut',
+    videoSrc: '/assets/videos/property-1.mp4',
+    posterSrc: '/assets/posters/property-1.jpg',
     aspectRatio: '16:9',
-    duration: '0:33',
-    featuredSpan: 'wide',
+    duration: '0:39',
     description:
-      'High-craft luxury jewellery showcase combining macro gemstone detailing, silk drapery motion, and editorial portrait lighting.'
+      'Fluid architectural camera movement through manicured courtyard entrances, double-height living spaces, crystal chandelier details, and twilight pool illumination.'
   },
   {
-    id: 'fizzyup-orange',
+    id: 'property-2',
     index: '02',
-    title: 'FizzyUp Orange Drink Commercial',
-    category: 'Social Media Video Advertisement',
-    filterKey: 'commercial',
-    videoSrc: '/assets/videos/fizzyup-orange.mp4',
-    posterSrc: '/assets/posters/fizzyup-orange.jpg',
-    aspectRatio: '9:16',
-    duration: '0:10',
-    featuredSpan: 'vertical',
+    title: 'Al Barari Estate — Presenter & Aerial Property Film',
+    subtitle: 'On-Camera Host, Interior Tour & Night Drone Reveal',
+    category: 'Cinematic Property Film',
+    location: 'Al Barari, Dubai',
+    deliverable: '16:9 Widescreen · Host + Aerial Cut',
+    videoSrc: '/assets/videos/property-2.mp4',
+    posterSrc: '/assets/posters/property-2.jpg',
+    aspectRatio: '16:9',
+    duration: '0:59',
     description:
-      'High-energy vertical 3D animated beverage spot engineered to capture attention in social feeds.'
+      'Presenter-led luxury estate showcase featuring spoken narrative, bespoke interior transitions, glass wine room, sunset pool terrace, and night aerial drone choreography.'
   },
   {
-    id: 'headphones',
+    id: 'property-3',
     index: '03',
-    title: 'Headphones Advertisement',
-    category: 'Cinematic Product Commercial',
-    filterKey: 'commercial',
-    videoSrc: '/assets/videos/headphones.mp4',
-    posterSrc: '/assets/posters/headphones.jpg',
+    title: 'Rainforest Rammed-Earth Pavilion — Architectural Film',
+    subtitle: 'Morning Sunbeams, Thermal Lap Pool & Dusk Terrace',
+    category: 'Cinematic Property Film',
+    location: 'Tropical Forest Sanctuary',
+    deliverable: '16:9 Widescreen · Dawn to Dusk Cut',
+    videoSrc: '/assets/videos/property-3.mp4',
+    posterSrc: '/assets/posters/property-3.jpg',
     aspectRatio: '16:9',
-    duration: '0:24',
-    featuredSpan: 'standard',
+    duration: '0:34',
     description:
-      'Atmospheric acoustic hardware film transitioning from dark submerged ripples to tactile leather and studio lighting.'
-  },
-  {
-    id: 'maya-skincare',
-    index: '04',
-    title: 'Maya Skincare UGC Advertisement',
-    category: 'AI UGC Video Advertisement',
-    filterKey: 'ugc',
-    videoSrc: '/assets/videos/maya-skincare.mp4',
-    posterSrc: '/assets/posters/maya-skincare.jpg',
-    aspectRatio: '16:9',
-    duration: '0:10',
-    featuredSpan: 'standard',
-    description:
-      'Creator-style skincare review and product demonstration with natural daylight framing and direct-to-camera delivery.'
-  },
-  {
-    id: 'face-serum-ugc',
-    index: '05',
-    title: 'Woman Applying Face Serum UGC Advertisement',
-    category: 'AI UGC Video Advertisement',
-    filterKey: 'ugc',
-    videoSrc: '/assets/videos/face-serum-ugc.mp4',
-    posterSrc: '/assets/posters/face-serum-ugc.jpg',
-    aspectRatio: '16:9',
-    duration: '0:10',
-    featuredSpan: 'standard',
-    description:
-      'Intimate mirror-selfie routine spot highlighting serum texture, single-drop application, and authentic creator storytelling.'
+      'Atmospheric architectural film moving through misty rainforest light, warm timber interiors, a steaming indoor-outdoor lap pool, circular oculus framing, and twilight reflection.'
   }
 ];
 
-export interface StudioService {
+export interface PricingTier {
   index: string;
-  title: string;
-  description: string;
-  formats: string;
+  name: string;
+  price: string;
+  videoCount: string;
+  durationSpec: string;
+  revisionsSpec: string;
+  featured?: boolean;
+  features: string[];
 }
 
-export const STUDIO_SERVICES: StudioService[] = [
+export const PRICING_TIERS: PricingTier[] = [
+  {
+    index: '01',
+    name: 'ESSENTIAL',
+    price: '$199',
+    videoCount: '1 Film',
+    durationSpec: '20–30 Seconds',
+    revisionsSpec: '1 Revision',
+    features: [
+      '1 cinematic property film',
+      '20–30 seconds',
+      'Professional editing and transitions',
+      'Music and sound design',
+      '1 revision'
+    ]
+  },
+  {
+    index: '02',
+    name: 'SIGNATURE',
+    price: '$350',
+    videoCount: '2 Films',
+    durationSpec: '20–30 Seconds Each',
+    revisionsSpec: '1 Revision / Video',
+    featured: true,
+    features: [
+      '2 cinematic property films',
+      '20–30 seconds each',
+      'Different creative approaches',
+      'Premium editing and transitions',
+      'Music and sound design',
+      '1 revision per video'
+    ]
+  },
+  {
+    index: '03',
+    name: 'EXCLUSIVE',
+    price: '$600',
+    videoCount: '4 Films',
+    durationSpec: '20–30 Seconds Each',
+    revisionsSpec: '1 Revision / Video',
+    features: [
+      '4 cinematic property films',
+      '20–30 seconds each',
+      'Individual creative direction',
+      'Premium cinematic editing',
+      'Music and sound design',
+      'Priority production scheduling',
+      '1 revision per video'
+    ]
+  }
+];
+
+export interface ProcessStep {
+  index: string;
+  title: string;
+}
+
+export const PROCESS_STEPS: ProcessStep[] = [
   {
     index: '01.',
-    title: 'AI UGC Ads',
-    description:
-      'Authentic, creator-style advertising designed for modern social platforms.',
-    formats: 'Direct-to-Camera · Product Demos · Creator Testimonials'
+    title: 'Share your property photographs, footage and brief.'
   },
   {
     index: '02.',
-    title: 'Cinematic Product Commercials',
-    description:
-      'Premium product storytelling with cinematic visuals and engaging motion.',
-    formats: 'Hero Brand Films · Macro Product Reveal · 16:9 Widescreen'
+    title: 'We develop the creative direction.'
   },
   {
     index: '03.',
-    title: 'Social Media Video Ads',
-    description:
-      'Attention-grabbing short-form video content built for digital campaigns.',
-    formats: '9:16 Vertical Reels · High-Retention Hooks · Paid Social'
+    title: 'AEVANTA produces your cinematic property films.'
+  },
+  {
+    index: '04.',
+    title: 'Review, revise and receive your final videos.'
   }
 ];
+
+export const PACKAGE_DISCLAIMER =
+  'All packages are subject to asset review and production approval. AI-generated architectural changes or fictional property features will not be presented as verified features of an actual listing.';
