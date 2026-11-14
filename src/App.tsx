@@ -296,22 +296,8 @@ export default function App() {
               <span className="text-white/60">REAL ESTATE FILM PRODUCTION</span>
             </div>
 
-            {/* Pricing Headline */}
-            <div className="mt-10 sm:mt-12 max-w-3xl">
-              <h2
-                className="font-display font-black uppercase tracking-tight text-white leading-[1.02] text-balance"
-                style={{ fontSize: 'clamp(1.85rem, 4.2vw, 3.75rem)' }}
-              >
-                CINEMATIC PROPERTY FILMS THAT MAKE LISTINGS STAND OUT.
-              </h2>
-              <p className="mt-4 text-sm sm:text-base md:text-lg text-white/70 leading-relaxed">
-                AEVANTA transforms property photographs, footage and approved visual references
-                into cinematic AI-enhanced real estate videos.
-              </p>
-            </div>
-
             {/* 3 Pricing Packages Grid */}
-            <div className="mt-10 sm:mt-14 grid grid-cols-1 lg:grid-cols-3 gap-6 md:gap-8 items-stretch">
+            <div className="mt-10 sm:mt-12 grid grid-cols-1 lg:grid-cols-3 gap-6 md:gap-8 items-stretch">
               {PRICING_TIERS.map((tier) => (
                 <div
                   key={tier.index}

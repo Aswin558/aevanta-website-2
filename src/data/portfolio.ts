@@ -102,13 +102,14 @@ export const PRICING_TIERS: PricingTier[] = [
     price: '$199',
     videoCount: '1 Film',
     durationSpec: '20–30 Seconds',
-    revisionsSpec: '1 Revision',
+    revisionsSpec: '24h Delivery',
     features: [
       '1 cinematic property film',
       '20–30 seconds',
       'Professional editing and transitions',
       'Music and sound design',
-      '1 revision'
+      '1 revision',
+      'Delivered in 24 hours'
     ]
   },
   {
@@ -116,16 +117,18 @@ export const PRICING_TIERS: PricingTier[] = [
     name: 'SIGNATURE',
     price: '$350',
     videoCount: '2 Films',
-    durationSpec: '20–30 Seconds Each',
-    revisionsSpec: '1 Revision / Video',
+    durationSpec: 'Up to 60s Each',
+    revisionsSpec: '24h Delivery',
     featured: true,
     features: [
       '2 cinematic property films',
-      '20–30 seconds each',
+      'Up to 60 seconds each',
+      'Includes 9:16 vertical for Reels',
       'Different creative approaches',
       'Premium editing and transitions',
       'Music and sound design',
-      '1 revision per video'
+      '1 revision per video',
+      'Delivered in 24 hours'
     ]
   },
   {
@@ -133,16 +136,18 @@ export const PRICING_TIERS: PricingTier[] = [
     name: 'EXCLUSIVE',
     price: '$600',
     videoCount: '4 Films',
-    durationSpec: '20–30 Seconds Each',
-    revisionsSpec: '1 Revision / Video',
+    durationSpec: 'Up to 60s Each',
+    revisionsSpec: '48h Delivery',
     features: [
       '4 cinematic property films',
-      '20–30 seconds each',
+      'Up to 60 seconds each',
+      'Includes 9:16 vertical for Reels',
       'Individual creative direction',
       'Premium cinematic editing',
       'Music and sound design',
       'Priority production scheduling',
-      '1 revision per video'
+      '1 revision per video',
+      'Delivered in 48 hours'
     ]
   }
 ];
