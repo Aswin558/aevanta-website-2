@@ -1,0 +1,348 @@
+import React, { useRef, useState } from 'react';
+import { ArrowUpRight, Film, MessageCircle, Mail, Play } from 'lucide-react';
+import { COMMERCIAL_PROJECTS, CommercialProject } from '../data/commercials';
+import { WHATSAPP_CTA_URL, WHATSAPP_DISPLAY_NUMBER, STUDIO_EMAIL } from '../data/portfolio';
+
+interface CommercialsPageProps {
+  onNavigate: (path: string) => void;
+}
+
+interface CommercialCardProps {
+  project: CommercialProject;
+  featured?: boolean;
+  onNavigate: (path: string) => void;
+}
+
+const CommercialCard: React.FC<CommercialCardProps> = ({
+  project,
+  featured = false,
+  onNavigate
+}) => {
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const [isHovering, setIsHovering] = useState(false);
+  const [isVideoPlaying, setIsVideoPlaying] = useState(false);
+  const [posterError, setPosterError] = useState(false);
+
+  const handleMouseEnter = () => {
+    setIsHovering(true);
+    const vid = videoRef.current;
+    if (vid) {
+      vid.muted = true;
+      const playPromise = vid.play();
+      if (playPromise !== undefined) {
+        playPromise
+          .then(() => {
+            setIsVideoPlaying(true);
+          })
+          .catch(() => {
+            setIsVideoPlaying(false);
+          });
+      }
+    }
+  };
+
+  const handleMouseLeave = () => {
+    setIsHovering(false);
+    setIsVideoPlaying(false);
+    const vid = videoRef.current;
+    if (vid) {
+      vid.pause();
+      try {
+        vid.currentTime = 0;
+      } catch {
+        // Ignore if metadata not loaded yet
+      }
+    }
+  };
+
+  const handleCardClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    // Allow modified clicks (Cmd/Ctrl+click) to work normally, otherwise navigate in-app
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) {
+      return;
+    }
+    e.preventDefault();
+    const vid = videoRef.current;
+    if (vid) {
+      vid.pause();
+    }
+    onNavigate(project.detailUrl);
+  };
+
+  return (
+    <a
+      href={project.detailUrl}
+      onClick={handleCardClick}
+      onMouseEnter={handleMouseEnter}
+      onMouseLeave={handleMouseLeave}
+      onFocus={handleMouseEnter}
+      onBlur={handleMouseLeave}
+      aria-label={`${project.displayTitle} — ${project.tag} (${project.duration}). Watch commercial film.`}
+      className="group block bg-[#11100e] border border-[#c9a46a]/20 hover:border-[#c9a46a]/65 transition-colors duration-300 overflow-hidden focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#c9a46a]"
+    >
+      {/* Letterboxed Video Thumbnail Stage */}
+      <div className="relative w-full aspect-video bg-black overflow-hidden">
+        {/* Top Letterbox Cinema Bar */}
+        <div
+          aria-hidden="true"
+          className={`
+            absolute top-0 left-0 right-0 bg-black z-20 pointer-events-none
+            border-b border-[#c9a46a]/15
+            ${featured ? 'h-5 sm:h-7 md:h-9' : 'h-3.5 sm:h-5'}
+          `}
+        />
+
+        {/* Bottom Letterbox Cinema Bar */}
+        <div
+          aria-hidden="true"
+          className={`
+            absolute bottom-0 left-0 right-0 bg-black z-20 pointer-events-none
+            border-t border-[#c9a46a]/15
+            ${featured ? 'h-5 sm:h-7 md:h-9' : 'h-3.5 sm:h-5'}
+          `}
+        />
+
+        {/* Muted Hover Preview Video */}
+        <video
+          ref={videoRef}
+          src={project.videoSrc}
+          poster={project.posterSrc}
+          muted
+          loop
+          playsInline
+          preload="metadata"
+          tabIndex={-1}
+          aria-hidden="true"
+          onPlaying={() => setIsVideoPlaying(true)}
+          onPause={() => setIsVideoPlaying(false)}
+          className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+        />
+
+        {/* High-Resolution Poster Overlay (Fades out smoothly only when hover video is actively playing) */}
+        {!posterError ? (
+          <img
+            src={project.posterSrc}
+            alt={project.displayTitle}
+            referrerPolicy="no-referrer"
+            loading={featured ? 'eager' : 'lazy'}
+            onError={() => setPosterError(true)}
+            className={`
+              absolute inset-0 w-full h-full object-cover
+              transition-opacity duration-500 ease-out
+              ${isHovering && isVideoPlaying ? 'opacity-0' : 'opacity-100'}
+            `}
+          />
+        ) : (
+          <div className="absolute inset-0 flex flex-col items-center justify-center bg-[#0b0b0b] p-6 text-center">
+            <Film className="w-8 h-8 text-[#c9a46a] mb-2" />
+            <span className="font-serif-cinema text-lg text-[#f3efe6]">
+              {project.displayTitle}
+            </span>
+          </div>
+        )}
+
+        {/* Measured Warm Cinema Vignette */}
+        <div
+          aria-hidden="true"
+          className="
+            absolute inset-0 z-10 pointer-events-none
+            bg-gradient-to-t from-[#0b0b0b]/80 via-transparent to-[#0b0b0b]/40
+            opacity-80 group-hover:opacity-45 transition-opacity duration-300
+          "
+        />
+
+        {/* Center Play Prompt on Hover / Mobile */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 z-20 pointer-events-none flex items-center justify-center"
+        >
+          <div className="inline-flex items-center gap-2 px-4 py-2 bg-[#0b0b0b]/85 border border-[#c9a46a]/50 text-[#f3efe6] text-[11px] uppercase tracking-[0.2em] opacity-90 sm:opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+            <Play className="w-3.5 h-3.5 text-[#c9a46a] fill-[#c9a46a]" />
+            <span>Watch Film</span>
+          </div>
+        </div>
+
+        {/* Top-Right Hover Status / Duration Overlay inside the Active Picture Area */}
+        <div
+          className={`
+            absolute right-4 z-20 pointer-events-none
+            flex items-center gap-2 px-2.5 py-1
+            bg-[#0b0b0b]/85 border border-[#c9a46a]/30
+            text-[11px] tracking-widest uppercase text-[#f3efe6]/90 font-mono-num
+            ${featured ? 'top-7 sm:top-10 md:top-12' : 'top-5 sm:top-7'}
+          `}
+        >
+          <span>{isHovering && isVideoPlaying ? 'Previewing' : project.duration}</span>
+        </div>
+      </div>
+
+      {/* Editorial Card Metadata Footer */}
+      <div className={`p-6 sm:p-8 ${featured ? 'md:p-10' : ''} bg-[#11100e]`}>
+        {/* Unboxed Editorial Metadata Line: Spec Ad Tag · Brand · Duration */}
+        <div className="flex flex-wrap items-center justify-between gap-3 text-xs tracking-[0.18em] uppercase text-[#c9a46a]">
+          <div className="flex items-center gap-2.5">
+            <span className="font-semibold text-[#c9a46a]">{project.tag}</span>
+            <span aria-hidden="true" className="text-[#f3efe6]/30">
+              ·
+            </span>
+            <span className="text-[#f3efe6]/65">{project.brand}</span>
+          </div>
+          <span className="font-mono-num text-[#f3efe6]/60">{project.duration}</span>
+        </div>
+
+        {/* Title + Detail Link Indicator */}
+        <div className="mt-3 flex items-baseline justify-between gap-4">
+          <h2
+            className={`font-serif-cinema font-semibold tracking-tight text-[#f3efe6] group-hover:text-[#c9a46a] transition-colors ${
+              featured ? 'text-2xl sm:text-3xl md:text-4xl' : 'text-2xl sm:text-3xl'
+            }`}
+          >
+            {project.displayTitle}
+          </h2>
+
+          <span className="inline-flex items-center gap-1 text-xs uppercase tracking-widest text-[#c9a46a] shrink-0 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform">
+            <span className="hidden sm:inline">Watch Film</span>
+            <ArrowUpRight className="w-4 h-4" />
+          </span>
+        </div>
+
+        {/* One-Line Logline */}
+        <p
+          className={`mt-2.5 text-[#f3efe6]/75 font-sans leading-relaxed ${
+            featured ? 'text-base md:text-lg max-w-3xl' : 'text-sm sm:text-base'
+          }`}
+        >
+          {project.logline}
+        </p>
+      </div>
+    </a>
+  );
+};
+
+export const CommercialsPage: React.FC<CommercialsPageProps> = ({ onNavigate }) => {
+  const featuredProject =
+    COMMERCIAL_PROJECTS.find((p) => p.id === 'orrin') || COMMERCIAL_PROJECTS[0];
+  const gridProjects = COMMERCIAL_PROJECTS.filter((p) => p.id !== featuredProject.id);
+
+  return (
+    <div className="min-h-screen w-full bg-[#0b0b0b] text-[#f3efe6] font-sans relative selection:bg-[#c9a46a]/30 selection:text-[#f3efe6]">
+      {/* Subtle Film Grain Overlay */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-30 film-grain opacity-80"
+      />
+
+      {/* Ambient Warm Gold Glow */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-[720px] h-[340px] rounded-full bg-[#c9a46a]/[0.05] blur-[140px]"
+      />
+
+      <main className="relative z-10 max-w-[1320px] mx-auto px-5 sm:px-8 pt-28 sm:pt-36 pb-24">
+        {/* =========================================================
+            1. EDITORIAL SERIF HEADER
+        ========================================================= */}
+        <header className="pb-12 sm:pb-16 border-b border-[#c9a46a]/20">
+          <div className="flex items-center gap-3 text-xs uppercase tracking-[0.22em] text-[#c9a46a] mb-4">
+            <span>AEVANTA Originals</span>
+            <span aria-hidden="true" className="text-[#f3efe6]/30">
+              ·
+            </span>
+            <span>Narrative Spec Archive</span>
+          </div>
+
+          <h1
+            className="font-serif-cinema font-semibold text-[#f3efe6] tracking-tight leading-[1.04]"
+            style={{ fontSize: 'clamp(2.75rem, 6vw, 5.25rem)' }}
+          >
+            Commercials
+          </h1>
+
+          <p className="mt-5 text-base sm:text-lg md:text-xl text-[#f3efe6]/75 max-w-2xl leading-relaxed font-normal">
+            Story-driven TV-style spec ads, made with AI and finished like real productions.
+          </p>
+        </header>
+
+        {/* =========================================================
+            2. FEATURED LARGE CARD ON TOP — ORRIN "Borrowed Time"
+        ========================================================= */}
+        <section aria-label="Featured Commercial" className="mt-12 sm:mt-16">
+          <div className="flex items-center justify-between text-xs uppercase tracking-[0.2em] text-[#f3efe6]/55 mb-5">
+            <span>Featured Production · 01</span>
+            <span className="text-[#c9a46a]">Hover to Preview · Click to Watch Film</span>
+          </div>
+
+          <CommercialCard project={featuredProject} featured onNavigate={onNavigate} />
+        </section>
+
+        {/* =========================================================
+            3. SECONDARY 2-COLUMN GRID — CAR AD & NOMLY
+        ========================================================= */}
+        <section aria-label="More Commercials" className="mt-12 sm:mt-16">
+          <div className="flex items-center justify-between text-xs uppercase tracking-[0.2em] text-[#f3efe6]/55 mb-5">
+            <span>Selected Spec Spots · 02 — 03</span>
+            <span>2.39:1 Widescreen</span>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 sm:gap-10">
+            {gridProjects.map((project) => (
+              <CommercialCard key={project.id} project={project} onNavigate={onNavigate} />
+            ))}
+          </div>
+        </section>
+      </main>
+
+      {/* =========================================================
+          4. CONTACT & FOOTER (#contact) — Dark Editorial Cinema Style
+      ========================================================= */}
+      <footer
+        id="contact"
+        className="relative z-10 border-t border-[#c9a46a]/20 bg-[#080808] py-16 sm:py-24"
+      >
+        <div className="max-w-[1320px] mx-auto px-5 sm:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-end pb-14 border-b border-[#c9a46a]/15">
+            <div className="lg:col-span-7">
+              <div className="text-xs uppercase tracking-[0.22em] text-[#c9a46a] mb-3">
+                Commission a Commercial
+              </div>
+              <h2
+                className="font-serif-cinema font-semibold text-[#f3efe6] leading-[1.08] text-balance"
+                style={{ fontSize: 'clamp(2rem, 4.2vw, 3.5rem)' }}
+              >
+                Bring narrative cinema to your next brand campaign.
+              </h2>
+            </div>
+
+            <div className="lg:col-span-5 flex flex-col sm:flex-row lg:flex-col xl:flex-row gap-4 lg:justify-end">
+              <a
+                href={WHATSAPP_CTA_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 bg-[#c9a46a] hover:bg-[#d6b47c] text-[#0b0b0b] text-xs uppercase tracking-widest font-semibold transition-colors whitespace-nowrap"
+              >
+                <MessageCircle className="w-4 h-4 shrink-0" />
+                <span>WhatsApp · {WHATSAPP_DISPLAY_NUMBER}</span>
+              </a>
+
+              <a
+                href={`mailto:${STUDIO_EMAIL}`}
+                className="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 border border-[#c9a46a]/35 hover:border-[#c9a46a] text-[#f3efe6] text-xs uppercase tracking-widest transition-colors whitespace-nowrap"
+              >
+                <Mail className="w-4 h-4 text-[#c9a46a] shrink-0" />
+                <span>{STUDIO_EMAIL}</span>
+              </a>
+            </div>
+          </div>
+
+          <div className="pt-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#f3efe6]/50">
+            <div>
+              <span className="text-[#f3efe6] font-semibold tracking-wider">AEVANTA</span>
+              <span className="mx-2">·</span>
+              <span>AI-Powered Advertising &amp; Film Studio Founded by Aswin</span>
+            </div>
+            <div>© {new Date().getFullYear()} AEVANTA.IN</div>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+};

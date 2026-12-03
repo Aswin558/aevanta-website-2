@@ -2,14 +2,18 @@ import React, { useState, useEffect } from 'react';
 import { Menu, X } from 'lucide-react';
 import { WHATSAPP_CTA_URL, STUDIO_EMAIL } from '../data/portfolio';
 
+interface NavbarProps {
+  currentPath: string;
+  onNavigate: (path: string) => void;
+}
+
 const NAV_LINKS = [
-  { label: 'Films', href: '#work' },
-  { label: 'Process', href: '#process' },
-  { label: 'Pricing', href: '#pricing' },
-  { label: 'Contact', href: '#contact' }
+  { label: 'Commercials', href: '/commercials', isRoute: true },
+  { label: 'Real Estate', href: '/real-estate', isRoute: true },
+  { label: 'Contact', href: '#contact', isRoute: false }
 ];
 
-export const Navbar: React.FC = () => {
+export const Navbar: React.FC<NavbarProps> = ({ currentPath, onNavigate }) => {
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -32,37 +36,83 @@ export const Navbar: React.FC = () => {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [mobileMenuOpen]);
 
+  const handleNavClick = (
+    e: React.MouseEvent<HTMLAnchorElement>,
+    href: string,
+    isRoute: boolean
+  ) => {
+    if (isRoute) {
+      e.preventDefault();
+      setMobileMenuOpen(false);
+      onNavigate(href);
+    } else if (href.startsWith('#')) {
+      e.preventDefault();
+      setMobileMenuOpen(false);
+      const targetId = href.slice(1);
+      const el = document.getElementById(targetId);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth' });
+      } else {
+        onNavigate('/real-estate#contact');
+      }
+    }
+  };
+
+  const isCommercialsRoute = currentPath === '/commercials' || currentPath.startsWith('/commercials/');
+
   return (
     <header
       className={`fixed top-0 left-0 right-0 z-40 transition-colors duration-200 ${
         scrolled || mobileMenuOpen
-          ? 'bg-black/90 backdrop-blur-md border-b border-white/12'
+          ? isCommercialsRoute
+            ? 'bg-[#0b0b0b]/92 backdrop-blur-md border-b border-[#f3efe6]/10'
+            : 'bg-black/90 backdrop-blur-md border-b border-white/12'
           : 'bg-gradient-to-b from-black/80 to-transparent border-b border-transparent'
       }`}
     >
       <div className="max-w-[1440px] mx-auto px-5 md:px-8 h-16 md:h-20 flex items-center justify-between gap-8">
-        {/* Zone 1: Brand Wordmark (single element, whitespace-nowrap shrink-0) */}
+        {/* Zone 1: Brand Wordmark (Home link, whitespace-nowrap shrink-0) */}
         <a
-          href="#top"
-          className="font-display text-2xl md:text-3xl font-black tracking-tight uppercase text-white hover:text-white/80 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#2563EB]"
+          href="/"
+          onClick={(e) => handleNavClick(e, '/', true)}
+          className={`font-display text-2xl md:text-3xl font-black tracking-tight uppercase transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 ${
+            isCommercialsRoute
+              ? 'text-[#f3efe6] hover:text-[#c9a46a] focus-visible:outline-[#c9a46a]'
+              : 'text-white hover:text-white/80 focus-visible:outline-[#2563EB]'
+          }`}
         >
           AEVANTA
         </a>
 
-        {/* Zone 2: 4 Concise Single-Line Navigation Links */}
+        {/* Zone 2: Commercials | Real Estate | Contact */}
         <nav
           aria-label="Primary Navigation"
           className="hidden md:flex items-center gap-8 font-mono-num text-xs uppercase tracking-wider text-white/75"
         >
-          {NAV_LINKS.map((link) => (
-            <a
-              key={link.href}
-              href={link.href}
-              className="py-1 hover:text-white transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#2563EB]"
-            >
-              {link.label}
-            </a>
-          ))}
+          {NAV_LINKS.map((link) => {
+            const isActive =
+              link.isRoute &&
+              (currentPath === link.href || currentPath.startsWith(`${link.href}/`));
+            return (
+              <a
+                key={link.label}
+                href={link.href}
+                onClick={(e) => handleNavClick(e, link.href, link.isRoute)}
+                aria-current={isActive ? 'page' : undefined}
+                className={`py-1 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 ${
+                  isCommercialsRoute
+                    ? isActive
+                      ? 'text-[#f3efe6] border-b-2 border-[#c9a46a] focus-visible:outline-[#c9a46a]'
+                      : 'text-[#f3efe6]/70 hover:text-[#f3efe6] focus-visible:outline-[#c9a46a]'
+                    : isActive
+                    ? 'text-white border-b-2 border-[#2563EB] focus-visible:outline-[#2563EB]'
+                    : 'hover:text-white focus-visible:outline-[#2563EB]'
+                }`}
+              >
+                {link.label}
+              </a>
+            );
+          })}
         </nav>
 
         {/* Zone 3: 1 Primary Action + Mobile Menu Trigger */}
@@ -71,7 +121,11 @@ export const Navbar: React.FC = () => {
             href={WHATSAPP_CTA_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="hidden md:inline-flex items-center justify-center px-5 py-2.5 font-mono-num text-xs uppercase tracking-wider font-medium text-white bg-[#2563EB] hover:bg-[#1D4ED8] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            className={`hidden md:inline-flex items-center justify-center px-5 py-2.5 font-mono-num text-xs uppercase tracking-wider font-medium transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 ${
+              isCommercialsRoute
+                ? 'text-[#0b0b0b] bg-[#c9a46a] hover:bg-[#d8b67d] focus-visible:outline-[#f3efe6]'
+                : 'text-white bg-[#2563EB] hover:bg-[#1D4ED8] focus-visible:outline-white'
+            }`}
           >
             Start a Project
           </a>
@@ -81,7 +135,11 @@ export const Navbar: React.FC = () => {
             onClick={() => setMobileMenuOpen((prev) => !prev)}
             aria-expanded={mobileMenuOpen}
             aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            className="md:hidden inline-flex items-center justify-center w-11 h-11 text-white border border-white/15 bg-[#1F1F23] hover:bg-[#2563EB] transition-colors"
+            className={`md:hidden inline-flex items-center justify-center w-11 h-11 border transition-colors ${
+              isCommercialsRoute
+                ? 'text-[#f3efe6] border-[#f3efe6]/15 bg-[#151412] hover:bg-[#c9a46a] hover:text-[#0b0b0b]'
+                : 'text-white border-white/15 bg-[#1F1F23] hover:bg-[#2563EB]'
+            }`}
           >
             {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
@@ -92,26 +150,46 @@ export const Navbar: React.FC = () => {
       {mobileMenuOpen && (
         <nav
           aria-label="Mobile Navigation"
-          className="md:hidden bg-black border-b border-white/15 px-5 pt-4 pb-8"
+          className={`md:hidden border-b px-5 pt-4 pb-8 ${
+            isCommercialsRoute
+              ? 'bg-[#0b0b0b] border-[#f3efe6]/15'
+              : 'bg-black border-white/15'
+          }`}
         >
           <div className="flex flex-col space-y-2">
-            {NAV_LINKS.map((link) => (
-              <a
-                key={link.href}
-                href={link.href}
-                onClick={() => setMobileMenuOpen(false)}
-                className="py-3 font-mono-num text-sm uppercase tracking-wider text-white/85 hover:text-white border-b border-white/10 transition-colors whitespace-nowrap"
-              >
-                {link.label}
-              </a>
-            ))}
+            {NAV_LINKS.map((link) => {
+              const isActive =
+                link.isRoute &&
+                (currentPath === link.href || currentPath.startsWith(`${link.href}/`));
+              return (
+                <a
+                  key={link.label}
+                  href={link.href}
+                  onClick={(e) => handleNavClick(e, link.href, link.isRoute)}
+                  aria-current={isActive ? 'page' : undefined}
+                  className={`py-3 font-mono-num text-sm uppercase tracking-wider border-b border-white/10 transition-colors whitespace-nowrap ${
+                    isActive
+                      ? isCommercialsRoute
+                        ? 'text-[#c9a46a] font-semibold'
+                        : 'text-[#2563EB] font-semibold'
+                      : 'text-white/85 hover:text-white'
+                  }`}
+                >
+                  {link.label}
+                </a>
+              );
+            })}
             <div className="pt-4 flex flex-col gap-3">
               <a
                 href={WHATSAPP_CTA_URL}
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => setMobileMenuOpen(false)}
-                className="w-full inline-flex items-center justify-center px-5 py-3.5 font-mono-num text-xs uppercase tracking-wider font-medium text-white bg-[#2563EB] whitespace-nowrap"
+                className={`w-full inline-flex items-center justify-center px-5 py-3.5 font-mono-num text-xs uppercase tracking-wider font-medium whitespace-nowrap ${
+                  isCommercialsRoute
+                    ? 'text-[#0b0b0b] bg-[#c9a46a]'
+                    : 'text-white bg-[#2563EB]'
+                }`}
               >
                 WhatsApp · +91 7401543641
               </a>
