@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Play, ArrowRight, MessageCircle, Mail } from 'lucide-react';
 import { COMMERCIAL_LINKS } from '../data/commercials';
-import { WHATSAPP_CTA_URL, WHATSAPP_DISPLAY_NUMBER, STUDIO_EMAIL } from '../data/portfolio';
+import { WHATSAPP_GENERAL_URL, WHATSAPP_DISPLAY_NUMBER, STUDIO_EMAIL } from '../data/portfolio';
 
 interface HomePageProps {
   onNavigate: (path: string) => void;
@@ -312,7 +312,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
                 Commercial Ads
               </h3>
               <p className="mt-3 text-sm sm:text-base text-[#f3efe6]/80 max-w-md leading-relaxed font-sans">
-                Story-driven TV-style spec ads, made with AI and finished like real productions.
+                Story-driven TV-style ads, made with AI and finished like real productions. Packages from $800.
               </p>
 
               <div className="mt-7 inline-flex items-center gap-3 px-6 py-3.5 bg-[#c9a46a] text-[#0b0b0b] text-xs uppercase tracking-[0.2em] font-semibold group-hover:bg-[#d6b47c] transition-colors">
@@ -386,7 +386,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
                 Real Estate Films
               </h3>
               <p className="mt-3 text-sm sm:text-base text-white/75 max-w-md leading-relaxed">
-                Cinematic property films that make listings stand out. Packages starting from $199.
+                Cinematic property films that make listings stand out. Packages from $199.
               </p>
 
               <div className="mt-7 inline-flex items-center gap-3 px-6 py-3.5 bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-mono-num text-xs uppercase tracking-wider font-medium transition-colors">
@@ -424,7 +424,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
 
           <div className="mt-9 flex flex-wrap items-center justify-center gap-4">
             <a
-              href={WHATSAPP_CTA_URL}
+              href={WHATSAPP_GENERAL_URL}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-3 px-8 py-4 bg-[#c9a46a] hover:bg-[#d6b47c] text-[#0b0b0b] text-xs uppercase tracking-[0.22em] font-semibold transition-colors"

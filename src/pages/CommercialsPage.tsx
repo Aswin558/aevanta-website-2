@@ -1,7 +1,14 @@
 import React, { useRef, useState } from 'react';
-import { ArrowUpRight, Film, MessageCircle, Mail, Play } from 'lucide-react';
-import { COMMERCIAL_PROJECTS, CommercialProject } from '../data/commercials';
-import { WHATSAPP_CTA_URL, WHATSAPP_DISPLAY_NUMBER, STUDIO_EMAIL } from '../data/portfolio';
+import { ArrowUpRight, Check, Film, MessageCircle, Mail, Play } from 'lucide-react';
+import {
+  COMMERCIAL_PROJECTS,
+  CommercialProject,
+  COMMERCIAL_PACKAGES,
+  COMMERCIAL_ADD_ONS,
+  getCommercialPackageWhatsAppUrl,
+  getCommercialPackageMailtoUrl
+} from '../data/commercials';
+import { WHATSAPP_COMMERCIAL_URL, WHATSAPP_DISPLAY_NUMBER, STUDIO_EMAIL } from '../data/portfolio';
 
 interface CommercialsPageProps {
   onNavigate: (path: string) => void;
@@ -260,6 +267,18 @@ export const CommercialsPage: React.FC<CommercialsPageProps> = ({ onNavigate }) 
           <p className="mt-5 text-base sm:text-lg md:text-xl text-[#f3efe6]/75 max-w-2xl leading-relaxed font-normal">
             Story-driven TV-style spec ads, made with AI and finished like real productions.
           </p>
+
+          <a
+            href="#pricing"
+            onClick={(e) => {
+              e.preventDefault();
+              document.getElementById('pricing')?.scrollIntoView({ behavior: 'smooth' });
+            }}
+            className="mt-8 inline-flex items-center gap-2.5 px-6 py-3.5 bg-[#c9a46a] hover:bg-[#d6b47c] text-[#0b0b0b] text-xs uppercase tracking-widest font-semibold transition-colors"
+          >
+            <span>View Packages · From $800</span>
+            <ArrowUpRight className="w-4 h-4 rotate-90" />
+          </a>
         </header>
 
         {/* =========================================================
@@ -289,6 +308,125 @@ export const CommercialsPage: React.FC<CommercialsPageProps> = ({ onNavigate }) 
             ))}
           </div>
         </section>
+
+        {/* =========================================================
+            4. COMMERCIAL PACKAGES & PRICING (USD)
+        ========================================================= */}
+        <section
+          id="pricing"
+          aria-label="Commercial Packages"
+          className="mt-20 sm:mt-28 pt-12 sm:pt-16 border-t border-[#c9a46a]/20 scroll-mt-24"
+        >
+          <div className="flex flex-wrap items-end justify-between gap-6 mb-10 sm:mb-14">
+            <div>
+              <div className="text-xs uppercase tracking-[0.22em] text-[#c9a46a] mb-3">
+                Packages &amp; Pricing · USD
+              </div>
+              <h2
+                className="font-serif-cinema font-semibold text-[#f3efe6] leading-[1.06]"
+                style={{ fontSize: 'clamp(2rem, 4.2vw, 3.5rem)' }}
+              >
+                One shoot-free production. Every format you need.
+              </h2>
+            </div>
+            <p className="max-w-md text-sm sm:text-base text-[#f3efe6]/70 leading-relaxed">
+              Every package is built around a 30-second hero commercial, cut down for Reels, 21:9
+              cinema and 6-second quick ads. For brands and agencies in the US, UK, UAE and worldwide.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8">
+            {COMMERCIAL_PACKAGES.map((pkg) => (
+              <article
+                key={pkg.id}
+                className={`relative flex flex-col p-7 sm:p-9 bg-[#11100e] border transition-colors ${
+                  pkg.recommended
+                    ? 'border-[#c9a46a] shadow-[0_0_60px_-20px_rgba(201,164,106,0.45)]'
+                    : 'border-[#c9a46a]/20 hover:border-[#c9a46a]/55'
+                }`}
+              >
+                {pkg.recommended && (
+                  <div className="absolute -top-3 left-7 px-3 py-1 bg-[#c9a46a] text-[#0b0b0b] text-[10px] uppercase tracking-[0.2em] font-semibold">
+                    Most Popular
+                  </div>
+                )}
+
+                <div className="flex items-center justify-between text-xs uppercase tracking-[0.2em] text-[#c9a46a]">
+                  <span>{pkg.name}</span>
+                  <span className="font-mono-num text-[#f3efe6]/55">{pkg.delivery}</span>
+                </div>
+
+                <div className="mt-5 flex items-baseline gap-2">
+                  {pkg.priceNote && (
+                    <span className="text-sm uppercase tracking-widest text-[#f3efe6]/55">
+                      {pkg.priceNote}
+                    </span>
+                  )}
+                  <span className="font-serif-cinema font-semibold text-5xl sm:text-6xl text-[#f3efe6]">
+                    {pkg.price}
+                  </span>
+                </div>
+                <div className="mt-2 text-sm text-[#f3efe6]/65">{pkg.summary}</div>
+
+                <ul className="mt-7 space-y-3 flex-1">
+                  {pkg.features.map((feature) => (
+                    <li key={feature} className="flex gap-3 text-sm sm:text-[15px] text-[#f3efe6]/85 leading-snug">
+                      <Check className="w-4 h-4 mt-0.5 text-[#c9a46a] shrink-0" />
+                      <span>{feature}</span>
+                    </li>
+                  ))}
+                </ul>
+
+                <div className="mt-8 flex flex-col gap-3">
+                  <a
+                    href={getCommercialPackageWhatsAppUrl(pkg)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={`inline-flex items-center justify-center gap-2.5 px-6 py-3.5 text-xs uppercase tracking-widest font-semibold transition-colors ${
+                      pkg.recommended
+                        ? 'bg-[#c9a46a] hover:bg-[#d6b47c] text-[#0b0b0b]'
+                        : 'border border-[#c9a46a]/45 hover:border-[#c9a46a] text-[#f3efe6]'
+                    }`}
+                  >
+                    <MessageCircle className="w-4 h-4 shrink-0" />
+                    <span className="whitespace-nowrap">Select {pkg.name}</span>
+                  </a>
+                  <a
+                    href={getCommercialPackageMailtoUrl(pkg)}
+                    className="inline-flex items-center justify-center gap-2 text-[11px] uppercase tracking-widest text-[#f3efe6]/55 hover:text-[#c9a46a] transition-colors"
+                  >
+                    <Mail className="w-3.5 h-3.5" />
+                    <span>Inquire via email</span>
+                  </a>
+                </div>
+              </article>
+            ))}
+          </div>
+
+          {/* Add-ons */}
+          <div className="mt-10 sm:mt-12 p-6 sm:p-8 border border-[#c9a46a]/20 bg-[#0e0d0b]">
+            <div className="text-xs uppercase tracking-[0.22em] text-[#c9a46a] mb-5">
+              Add to any package
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              {COMMERCIAL_ADD_ONS.map((addOn) => (
+                <div
+                  key={addOn.label}
+                  className="flex items-baseline justify-between gap-3 pb-3 border-b border-[#c9a46a]/12"
+                >
+                  <span className="text-sm text-[#f3efe6]/80">{addOn.label}</span>
+                  <span className="font-mono-num text-sm text-[#f3efe6]">{addOn.price}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <p className="mt-6 text-xs text-[#f3efe6]/45 leading-relaxed max-w-3xl">
+            *Prices in USD. Every project starts with a short brief and script approval. Client
+            provides logo, product images and brand guidelines. No real people's faces or voices are
+            used without the rights to them.
+          </p>
+        </section>
       </main>
 
       {/* =========================================================
@@ -314,7 +452,7 @@ export const CommercialsPage: React.FC<CommercialsPageProps> = ({ onNavigate }) 
 
             <div className="lg:col-span-5 flex flex-col sm:flex-row lg:flex-col xl:flex-row gap-4 lg:justify-end">
               <a
-                href={WHATSAPP_CTA_URL}
+                href={WHATSAPP_COMMERCIAL_URL}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 bg-[#c9a46a] hover:bg-[#d6b47c] text-[#0b0b0b] text-xs uppercase tracking-widest font-semibold transition-colors whitespace-nowrap"

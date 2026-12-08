@@ -10,7 +10,7 @@ import {
   Mail
 } from 'lucide-react';
 import { CommercialProject, COMMERCIAL_PROJECTS } from '../data/commercials';
-import { WHATSAPP_CTA_URL, WHATSAPP_DISPLAY_NUMBER, STUDIO_EMAIL } from '../data/portfolio';
+import { WHATSAPP_COMMERCIAL_URL, WHATSAPP_DISPLAY_NUMBER, STUDIO_EMAIL } from '../data/portfolio';
 
 interface CommercialDetailPageProps {
   project: CommercialProject;
@@ -457,7 +457,7 @@ export const CommercialDetailPage: React.FC<CommercialDetailPageProps> = ({
           </div>
           <div className="flex flex-wrap items-center gap-4">
             <a
-              href={WHATSAPP_CTA_URL}
+              href={WHATSAPP_COMMERCIAL_URL}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2.5 px-6 py-3.5 bg-[#c9a46a] hover:bg-[#d6b47c] text-[#0b0b0b] text-xs uppercase tracking-widest font-semibold transition-colors"

@@ -19,6 +19,21 @@ export const STUDIO_EMAIL = 'aswin@aevanta.in';
 export const WHATSAPP_CTA_URL =
   'https://wa.me/917401543641?text=Hi%20AEVANTA%21%20I%20would%20like%20to%20discuss%20our%20next%20property%20campaign.';
 
+/** WhatsApp link for brands and agencies (Commercials pages). */
+export const WHATSAPP_COMMERCIAL_URL =
+  'https://wa.me/917401543641?text=Hi%20AEVANTA%21%20I%20would%20like%20to%20discuss%20a%20commercial%20for%20our%20brand.';
+
+/** WhatsApp link for the home page, which serves both divisions. */
+export const WHATSAPP_GENERAL_URL =
+  'https://wa.me/917401543641?text=Hi%20AEVANTA%21%20I%20would%20like%20to%20discuss%20a%20film%20project.';
+
+/** Picks the WhatsApp link that matches the page the visitor is on. */
+export function getWhatsAppUrlForPath(path: string): string {
+  if (path === '/commercials' || path.startsWith('/commercials/')) return WHATSAPP_COMMERCIAL_URL;
+  if (path === '/real-estate') return WHATSAPP_CTA_URL;
+  return WHATSAPP_GENERAL_URL;
+}
+
 export function getPackageWhatsAppUrl(planName: string, price: string): string {
   const message = `Hi AEVANTA! I would like to inquire about the ${planName} (${price}) real estate film package.`;
   return `https://wa.me/917401543641?text=${encodeURIComponent(message)}`;

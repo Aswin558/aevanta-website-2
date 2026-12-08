@@ -82,3 +82,87 @@ export const COMMERCIAL_PROJECTS: CommercialProject[] = [
     featured: false
   }
 ];
+
+/* =========================================================
+   COMMERCIAL PACKAGES (USD, worldwide)
+========================================================= */
+
+export interface CommercialPackage {
+  id: 'launch' | 'campaign' | 'studio';
+  name: string;
+  price: string;
+  priceNote?: string;
+  summary: string;
+  delivery: string;
+  recommended?: boolean;
+  features: string[];
+}
+
+export const COMMERCIAL_PACKAGES: CommercialPackage[] = [
+  {
+    id: 'launch',
+    name: 'Launch',
+    price: '$800',
+    summary: '1 × 30s commercial',
+    delivery: '5–7 days',
+    features: [
+      '1 × 30-second cinematic commercial (16:9)',
+      '21:9 cinema version',
+      '9:16 vertical cut for Reels, TikTok & Shorts',
+      '2 × 6-second quick ads',
+      'Script, AI voiceover, licensed music & sound design',
+      '2 rounds of changes'
+    ]
+  },
+  {
+    id: 'campaign',
+    name: 'Campaign',
+    price: '$1,500',
+    summary: '30s hero + hook variants',
+    delivery: '7–10 days',
+    recommended: true,
+    features: [
+      'Everything in Launch',
+      '2 × 15-second versions with different opening hooks',
+      '4 × 6-second quick ads',
+      'All formats: 16:9, 21:9, 9:16, 4:5 & 1:1',
+      'Built for Meta, TikTok & YouTube ad testing',
+      '3 rounds of changes'
+    ]
+  },
+  {
+    id: 'studio',
+    name: 'Studio',
+    price: '$2,500',
+    priceNote: 'from',
+    summary: '60s brand film or monthly production',
+    delivery: 'Custom timeline',
+    features: [
+      '60-second brand film, or monthly ad production',
+      'Full set of cutdowns and formats',
+      'White-label option for agencies',
+      'Dedicated creative direction',
+      'Priority production scheduling'
+    ]
+  }
+];
+
+export const COMMERCIAL_ADD_ONS: { label: string; price: string }[] = [
+  { label: 'Extra 6-second ad', price: '$100' },
+  { label: 'Extra format', price: '$75' },
+  { label: 'Extra round of changes', price: '$150' },
+  { label: 'Rush delivery in 48 hours', price: '+30%' }
+];
+
+export function getCommercialPackageWhatsAppUrl(pkg: CommercialPackage): string {
+  const price = pkg.priceNote ? `${pkg.priceNote} ${pkg.price}` : pkg.price;
+  const message = `Hi AEVANTA! I would like to inquire about the ${pkg.name} commercial package (${price}).`;
+  return `https://wa.me/917401543641?text=${encodeURIComponent(message)}`;
+}
+
+export function getCommercialPackageMailtoUrl(pkg: CommercialPackage): string {
+  const price = pkg.priceNote ? `${pkg.priceNote} ${pkg.price}` : pkg.price;
+  const subject = `Commercial Inquiry: ${pkg.name} (${price}) — AEVANTA`;
+  const body = `Hi Aswin,\n\nI would like to discuss the ${pkg.name} commercial package (${price}).\n\nBrand / product:\nWebsite:\nWhere the ad will run:\n`;
+  return `mailto:aswin@aevanta.in?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+}

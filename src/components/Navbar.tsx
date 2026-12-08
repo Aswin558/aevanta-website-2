@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Menu, X } from 'lucide-react';
-import { WHATSAPP_CTA_URL, STUDIO_EMAIL } from '../data/portfolio';
+import { getWhatsAppUrlForPath, STUDIO_EMAIL } from '../data/portfolio';
 
 interface NavbarProps {
   currentPath: string;
@@ -59,6 +59,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPath, onNavigate }) => {
   };
 
   const isCommercialsRoute = currentPath === '/commercials' || currentPath.startsWith('/commercials/');
+  const whatsappUrl = getWhatsAppUrlForPath(currentPath);
 
   return (
     <header
@@ -118,7 +119,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPath, onNavigate }) => {
         {/* Zone 3: 1 Primary Action + Mobile Menu Trigger */}
         <div className="flex items-center gap-3 shrink-0">
           <a
-            href={WHATSAPP_CTA_URL}
+            href={whatsappUrl}
             target="_blank"
             rel="noopener noreferrer"
             className={`hidden md:inline-flex items-center justify-center px-5 py-2.5 font-mono-num text-xs uppercase tracking-wider font-medium transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 ${
@@ -181,7 +182,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPath, onNavigate }) => {
             })}
             <div className="pt-4 flex flex-col gap-3">
               <a
-                href={WHATSAPP_CTA_URL}
+                href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => setMobileMenuOpen(false)}

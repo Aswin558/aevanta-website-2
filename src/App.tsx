@@ -54,6 +54,27 @@ export default function App() {
       )
     : undefined;
 
+  // Give every page its own browser-tab title and description.
+  useEffect(() => {
+    let title = 'AEVANTA · Cinematic AI Commercials & Property Films';
+    let description =
+      'AEVANTA makes cinematic AI commercials for brands and agencies, and property films for real estate. Worldwide, delivered in days.';
+    if (matchedCommercialDetail) {
+      title = `${matchedCommercialDetail.displayTitle} · AEVANTA Commercials`;
+      description = matchedCommercialDetail.logline;
+    } else if (isCommercialsRoute) {
+      title = 'AEVANTA · Cinematic AI Commercials for Brands & Agencies';
+      description =
+        'Cinematic 30-second AI commercials with Reels, 21:9 and 6-second cutdowns. Packages from $800 for brands and agencies worldwide.';
+    } else if (currentPath === '/real-estate') {
+      title = 'AEVANTA · Real Estate Film Production';
+      description =
+        'Cinematic property films that make listings stand out. Packages from $199, delivered in 24–48 hours.';
+    }
+    document.title = title;
+    document.querySelector('meta[name="description"]')?.setAttribute('content', description);
+  }, [currentPath, isCommercialsRoute, matchedCommercialDetail]);
+
   return (
     <div
       id="top"
