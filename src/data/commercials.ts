@@ -104,7 +104,7 @@ export const COMMERCIAL_PACKAGES: CommercialPackage[] = [
     name: 'Launch',
     price: '$800',
     summary: '1 × 30s commercial',
-    delivery: '5–7 days',
+    delivery: '48 hours',
     features: [
       '1 × 30-second cinematic commercial (16:9)',
       '21:9 cinema version',
@@ -119,7 +119,7 @@ export const COMMERCIAL_PACKAGES: CommercialPackage[] = [
     name: 'Campaign',
     price: '$1,500',
     summary: '30s hero + hook variants',
-    delivery: '7–10 days',
+    delivery: '48 hours',
     recommended: true,
     features: [
       'Everything in Launch',
@@ -136,7 +136,7 @@ export const COMMERCIAL_PACKAGES: CommercialPackage[] = [
     price: '$2,500',
     priceNote: 'from',
     summary: '60s brand film or monthly production',
-    delivery: 'Custom timeline',
+    delivery: '48h per film',
     features: [
       '60-second brand film, or monthly ad production',
       'Full set of cutdowns and formats',
@@ -151,7 +151,7 @@ export const COMMERCIAL_ADD_ONS: { label: string; price: string }[] = [
   { label: 'Extra 6-second ad', price: '$100' },
   { label: 'Extra format', price: '$75' },
   { label: 'Extra round of changes', price: '$150' },
-  { label: 'Rush delivery in 48 hours', price: '+30%' }
+  { label: 'Rush delivery in 24 hours', price: '+30%' }
 ];
 
 export function getCommercialPackageWhatsAppUrl(pkg: CommercialPackage): string {

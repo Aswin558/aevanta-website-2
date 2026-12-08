@@ -58,14 +58,14 @@ export default function App() {
   useEffect(() => {
     let title = 'AEVANTA · Cinematic AI Commercials & Property Films';
     let description =
-      'AEVANTA makes cinematic AI commercials for brands and agencies, and property films for real estate. Worldwide, delivered in days.';
+      'AEVANTA makes cinematic AI commercials for brands and agencies, and property films for real estate. Worldwide, delivered in 48 hours.';
     if (matchedCommercialDetail) {
       title = `${matchedCommercialDetail.displayTitle} · AEVANTA Commercials`;
       description = matchedCommercialDetail.logline;
     } else if (isCommercialsRoute) {
       title = 'AEVANTA · Cinematic AI Commercials for Brands & Agencies';
       description =
-        'Cinematic 30-second AI commercials with Reels, 21:9 and 6-second cutdowns. Packages from $800 for brands and agencies worldwide.';
+        'Cinematic 30-second AI commercials with Reels, 21:9 and 6-second cutdowns. Delivered in 48 hours. Packages from $800 for brands and agencies worldwide.';
     } else if (currentPath === '/real-estate') {
       title = 'AEVANTA · Real Estate Film Production';
       description =

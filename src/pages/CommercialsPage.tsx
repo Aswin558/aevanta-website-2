@@ -331,7 +331,8 @@ export const CommercialsPage: React.FC<CommercialsPageProps> = ({ onNavigate }) 
             </div>
             <p className="max-w-md text-sm sm:text-base text-[#f3efe6]/70 leading-relaxed">
               Every package is built around a 30-second hero commercial, cut down for Reels, 21:9
-              cinema and 6-second quick ads. For brands and agencies in the US, UK, UAE and worldwide.
+              cinema and 6-second quick ads, delivered in 48 hours. For brands and agencies in the US,
+              UK, UAE and worldwide.
             </p>
           </div>
 
@@ -422,7 +423,8 @@ export const CommercialsPage: React.FC<CommercialsPageProps> = ({ onNavigate }) 
           </div>
 
           <p className="mt-6 text-xs text-[#f3efe6]/45 leading-relaxed max-w-3xl">
-            *Prices in USD. Every project starts with a short brief and script approval. Client
+            *Prices in USD. Delivery times count from script approval; each round of changes is
+            returned within 24 hours. Every project starts with a short brief. Client
             provides logo, product images and brand guidelines. No real people's faces or voices are
             used without the rights to them.
           </p>
