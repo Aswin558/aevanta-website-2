@@ -10,7 +10,7 @@ interface HomePageProps {
 /**
  * Hero video & poster paths for the featured commercial (Emerald Coupé).
  */
-const HERO_VIDEO_SRC = '/assets/videos/car-podium-ad-1080.mp4';
+const HERO_VIDEO_SRC = '/assets/videos/car-podium-ad-1080.mp4?v=2';
 const HERO_POSTER_SRC = '/assets/posters/car-podium-ad-1080.jpg';
 
 export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
@@ -277,7 +277,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
               />
               <video
                 ref={commercialPreviewRef}
-                src="/assets/videos/nomly-ad-1080.mp4"
+                src="/assets/videos/nomly-ad-1080.mp4?v=2"
                 poster="/assets/posters/nomly-ad-1080.jpg"
                 muted
                 loop

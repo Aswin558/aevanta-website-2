@@ -41,7 +41,7 @@ export const COMMERCIAL_PROJECTS: CommercialProject[] = [
     role: 'Concept, direction, AI generation, edit, color, sound',
     logline:
       'A green electric coupe, a sun-soaked city, and a drive with a charming driver and passenger.',
-    videoSrc: '/assets/videos/car-podium-ad-1080.mp4',
+    videoSrc: '/assets/videos/car-podium-ad-1080.mp4?v=2',
     posterSrc: '/assets/posters/car-podium-ad-1080.jpg',
     detailUrl: COMMERCIAL_LINKS.car,
     featured: true
@@ -58,7 +58,7 @@ export const COMMERCIAL_PROJECTS: CommercialProject[] = [
     genre: 'Consumer App / Visual Effects Commercial',
     role: 'AI generation, edit, color, sound',
     logline: 'Friends order food from around the world without leaving the couch.',
-    videoSrc: '/assets/videos/nomly-ad-1080.mp4',
+    videoSrc: '/assets/videos/nomly-ad-1080.mp4?v=2',
     posterSrc: '/assets/posters/nomly-ad-1080.jpg',
     detailUrl: COMMERCIAL_LINKS.nomly,
     featured: false
@@ -76,7 +76,7 @@ export const COMMERCIAL_PROJECTS: CommercialProject[] = [
     role: 'Concept, direction, AI generation, edit, color, sound',
     logline:
       "One watch, passed down through generations — from a boy, to a soldier in the trenches, to a grandfather's final gift.",
-    videoSrc: '/assets/videos/orrin-borrowed-time-1080.mp4',
+    videoSrc: '/assets/videos/orrin-borrowed-time-1080.mp4?v=2',
     posterSrc: '/assets/posters/orrin-borrowed-time-1080.jpg',
     detailUrl: COMMERCIAL_LINKS.orrin,
     featured: false
