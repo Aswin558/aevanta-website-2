@@ -227,7 +227,7 @@ const CommercialCard: React.FC<CommercialCardProps> = ({
 
 export const CommercialsPage: React.FC<CommercialsPageProps> = ({ onNavigate }) => {
   const featuredProject =
-    COMMERCIAL_PROJECTS.find((p) => p.id === 'orrin') || COMMERCIAL_PROJECTS[0];
+    COMMERCIAL_PROJECTS.find((p) => p.featured) || COMMERCIAL_PROJECTS[0];
   const gridProjects = COMMERCIAL_PROJECTS.filter((p) => p.id !== featuredProject.id);
 
   return (
@@ -282,7 +282,7 @@ export const CommercialsPage: React.FC<CommercialsPageProps> = ({ onNavigate }) 
         </header>
 
         {/* =========================================================
-            2. FEATURED LARGE CARD ON TOP — ORRIN "Borrowed Time"
+            2. FEATURED LARGE CARD ON TOP — Emerald Coupé
         ========================================================= */}
         <section aria-label="Featured Commercial" className="mt-12 sm:mt-16">
           <div className="flex items-center justify-between text-xs uppercase tracking-[0.2em] text-[#f3efe6]/55 mb-5">
@@ -294,7 +294,7 @@ export const CommercialsPage: React.FC<CommercialsPageProps> = ({ onNavigate }) 
         </section>
 
         {/* =========================================================
-            3. SECONDARY 2-COLUMN GRID — CAR AD & NOMLY
+            3. SECONDARY 2-COLUMN GRID — NOMLY & ORRIN
         ========================================================= */}
         <section aria-label="More Commercials" className="mt-12 sm:mt-16">
           <div className="flex items-center justify-between text-xs uppercase tracking-[0.2em] text-[#f3efe6]/55 mb-5">

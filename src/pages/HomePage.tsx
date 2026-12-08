@@ -8,11 +8,10 @@ interface HomePageProps {
 }
 
 /**
- * Hero video & poster paths for ORRIN "Borrowed Time".
- * Swap HERO_ORRIN_VIDEO_SRC if hosting externally.
+ * Hero video & poster paths for the featured commercial (Emerald Coupé).
  */
-const HERO_ORRIN_VIDEO_SRC = '/assets/videos/orrin-borrowed-time.mp4';
-const HERO_ORRIN_POSTER_SRC = '/assets/posters/orrin-borrowed-time.jpg';
+const HERO_VIDEO_SRC = '/assets/videos/car-podium-ad-1080.mp4';
+const HERO_POSTER_SRC = '/assets/posters/car-podium-ad-1080.jpg';
 
 export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
   const heroVideoRef = useRef<HTMLVideoElement | null>(null);
@@ -117,7 +116,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
   return (
     <div className="min-h-screen w-full bg-[#09090B] text-white flex flex-col relative overflow-x-hidden">
       {/* =========================================================
-          1. FULL-SCREEN HERO — ORRIN VIDEO ON LOOP + PARALLAX
+          1. FULL-SCREEN HERO — FEATURED COMMERCIAL VIDEO ON LOOP + PARALLAX
       ========================================================= */}
       <section
         aria-label="AEVANTA Hero"
@@ -130,20 +129,20 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
             transform: `translate3d(0, ${parallaxVideoY}px, 0) scale(1.05)`
           }}
         >
-          {/* Always-present High-Res ORRIN Poster Base (instant on mobile / slow networks) */}
+          {/* Always-present High-Res Hero Poster Base (instant on mobile / slow networks) */}
           <img
-            src={HERO_ORRIN_POSTER_SRC}
-            alt="ORRIN — Borrowed Time"
+            src={HERO_POSTER_SRC}
+            alt="Emerald Coupé — AEVANTA spec commercial"
             referrerPolicy="no-referrer"
             className="absolute inset-0 w-full h-full object-cover"
           />
 
-          {/* Muted Looping ORRIN Video (hidden if mobile slow-loading fallback triggers) */}
+          {/* Muted Looping Hero Video (hidden if mobile slow-loading fallback triggers) */}
           {!usePosterFallback && (
             <video
               ref={heroVideoRef}
-              src={HERO_ORRIN_VIDEO_SRC}
-              poster={HERO_ORRIN_POSTER_SRC}
+              src={HERO_VIDEO_SRC}
+              poster={HERO_POSTER_SRC}
               autoPlay
               muted
               loop
@@ -178,7 +177,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
           }}
         >
           <div className="inline-flex items-center gap-2.5 text-xs uppercase tracking-[0.26em] text-[#c9a46a] mb-5">
-            <span>Featured Reel · ORRIN “Borrowed Time”</span>
+            <span>Featured Reel · Emerald Coupé</span>
           </div>
 
           <h1
@@ -197,10 +196,10 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
 
           <div className="mt-9 flex flex-wrap items-center justify-center gap-4">
             <a
-              href={COMMERCIAL_LINKS.orrin}
+              href={COMMERCIAL_LINKS.car}
               onClick={(e) => {
                 e.preventDefault();
-                onNavigate(COMMERCIAL_LINKS.orrin);
+                onNavigate(COMMERCIAL_LINKS.car);
               }}
               className="inline-flex items-center gap-3 px-8 py-4 bg-[#c9a46a] hover:bg-[#d6b47c] text-[#0b0b0b] text-xs uppercase tracking-[0.22em] font-semibold transition-all duration-200 hover:scale-[1.03] shadow-2xl"
             >
@@ -270,7 +269,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
             {/* Background Poster + Desktop Hover Video */}
             <div className="absolute inset-0 z-0 overflow-hidden">
               <img
-                src="/assets/posters/orrin-borrowed-time.jpg"
+                src="/assets/posters/nomly-ad-1080.jpg"
                 alt="Commercial Ads"
                 loading="lazy"
                 referrerPolicy="no-referrer"
@@ -278,8 +277,8 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
               />
               <video
                 ref={commercialPreviewRef}
-                src="/assets/videos/orrin-borrowed-time.mp4"
-                poster="/assets/posters/orrin-borrowed-time.jpg"
+                src="/assets/videos/nomly-ad-1080.mp4"
+                poster="/assets/posters/nomly-ad-1080.jpg"
                 muted
                 loop
                 playsInline
